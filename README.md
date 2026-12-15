@@ -48,6 +48,9 @@ It started as a port of a Waybar config and grew dropdowns for most modules:
 - **Night light**: hyprsunset temperature, brightness, presets and an on/off schedule
 - **Bluetooth**: power, connect/disconnect, scan and pair
 - **Sound**: output/input devices with live levels, per-app volume, headset battery (headsetcontrol)
+- **Network**: active connection (link speed, addresses, gateway, DNS), live up/down graph,
+  Wi-Fi networks with password entry when there's a Wi-Fi card, Tailscale and the other devices
+  in the tailnet; click an address to copy it, right click opens `nmtui`
 - **Notifications**: swaync bell with unread count; click opens the panel, right click toggles do-not-disturb
 - **Power**: lock, log out, suspend, reboot, shut down (the last three ask for a second click)
 

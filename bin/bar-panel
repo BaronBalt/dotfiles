@@ -1,6 +1,6 @@
 #!/bin/sh
 # Toggle a Quickshell bar dropdown on the focused monitor, e.g. `bar-panel power`.
-# Panels: sysinfo, calendar, media, tray, nightlight, bluetooth, sound, power
+# Panels: sysinfo, calendar, media, tray, nightlight, network, bluetooth, sound, power
 [ -n "$1" ] || { echo "usage: bar-panel <panel>" >&2; exit 1; }
 mon=$(hyprctl monitors -j | jq -r '.[] | select(.focused) | .name')
 exec qs ipc call "$1-$mon" toggle
