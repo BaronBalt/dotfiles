@@ -1,5 +1,23 @@
 # dotfiles
 
+Hyprland desktop on CachyOS, themed Catppuccin Mocha (mauve).
+
+```sh
+git clone --recurse-submodules https://github.com/BaronBalt/dotfiles ~/dotfiles
+ln -s ~/dotfiles/hypr ~/.config/hypr
+ln -s ~/dotfiles/quickshell ~/.config/quickshell
+```
+
+## hypr
+
+Hyprland with the Lua config: `hyprland.lua` just requires the files in `cfg/`
+(display, env, looknfeel, animation, layout, misc, input, keybinds, rules, autostart).
+Also `hyprlock.conf`, `hypridle.conf` and the Catppuccin `mocha.conf` palette.
+
+[split-monitor-workspaces](https://github.com/zjeffer/split-monitor-workspaces) is a
+git submodule in `plugins/`; it gives each monitor its own 4 workspaces.
+Monitor names and modes in `cfg/display.lua` are specific to this machine.
+
 ## quickshell
 
 A [Quickshell](https://quickshell.org) bar for Hyprland, themed Catppuccin Mocha.
@@ -16,12 +34,7 @@ It started as a port of a Waybar config and grew dropdowns for most modules:
 
 Every dropdown can also be toggled from a shell, e.g. `qs ipc call sound-DP-2 toggle`.
 
-### Install
-
-```sh
-ln -s ~/dotfiles/quickshell ~/.config/quickshell
-qs
-```
+Started by `qs` from `hypr/cfg/autostart.lua`; Super+Shift+R restarts it.
 
 Needs the Waycat font for the cat, JetBrainsMono Nerd Font Propo, and optionally
 hyprsunset, headsetcontrol, nvidia-smi, pavucontrol and blueman. The power button
