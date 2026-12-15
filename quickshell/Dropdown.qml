@@ -17,6 +17,7 @@ PopupWindow {
     default property alias content: col.data
 
     readonly property bool open: bar.openPanel === name
+    signal keyPressed(var event)   // keys other than Esc, for panels with keyboard control
     function toggle() { bar.openPanel = open ? "" : name; }
     function close() { if (open) bar.openPanel = ""; }
 
@@ -67,7 +68,14 @@ PopupWindow {
             Behavior on opacity { NumberAnimation { duration: 180 } }
 
             focus: dd.open
-            Keys.onEscapePressed: dd.close()
+            Keys.onPressed: e => {
+                if (e.key === Qt.Key_Escape) {
+                    dd.close();
+                    e.accepted = true;
+                } else {
+                    dd.keyPressed(e);
+                }
+            }
 
             Column {
                 id: col

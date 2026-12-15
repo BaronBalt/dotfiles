@@ -51,7 +51,8 @@ It started as a port of a Waybar config and grew dropdowns for most modules:
 - **Notifications**: swaync bell with unread count; click opens the panel, right click toggles do-not-disturb
 - **Power**: lock, log out, suspend, reboot, shut down (the last three ask for a second click)
 
-Every dropdown can also be toggled from a shell, e.g. `qs ipc call sound-DP-2 toggle`.
+Every dropdown can also be toggled from a shell on the focused monitor with `bar-panel <name>`
+(e.g. `bar-panel power`, bound to Super+Esc), or on a given monitor with `qs ipc call sound-DP-2 toggle`.
 
 Started by `qs` from `hypr/cfg/autostart.lua`; Super+Shift+R restarts it.
 
@@ -68,7 +69,8 @@ GTK 3/4 CSS overrides (`gtk-3.0`, `gtk-4.0`), and Qt via `qt5ct`/`qt6ct`
 
 ## bin
 
-- `power-menu`: lock / logout / suspend / reboot / shutdown picker in fuzzel (bar power button)
+- `bar-panel`: toggle a bar dropdown on the focused monitor (`bar-panel power`)
+- `power-menu`: lock / logout / suspend / reboot / shutdown picker in fuzzel (right click on the bar's power button)
 - `fuzzel-calc`: running calculator in fuzzel (`bc`); enter `y` to copy the result
 - `mic-setup`: pins an AT2020USB+ to 0 dB hardware gain and 60% capture volume at login
 

@@ -4,6 +4,7 @@ import Quickshell.Io
 
 // Dropdown under the power button. Lock and Suspend run on one click;
 // Logout, Reboot and Shutdown need a second click within 4 seconds.
+// Keyboard: Up/Down (or k/j, Tab) to move, Enter to choose (twice to confirm), Esc to close.
 Dropdown {
     id: panel
     name: "power"
@@ -12,6 +13,16 @@ Dropdown {
 
     property string armed: ""      // action waiting for its confirming click
     property string uptime: ""
+    property int sel: 0            // keyboard selection
+
+    onKeyPressed: e => {
+        const n = actions.length;
+        if (e.key === Qt.Key_Down || e.key === Qt.Key_J || e.key === Qt.Key_Tab) sel = (sel + 1) % n;
+        else if (e.key === Qt.Key_Up || e.key === Qt.Key_K || e.key === Qt.Key_Backtab) sel = (sel + n - 1) % n;
+        else if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter || e.key === Qt.Key_Space) run(actions[sel]);
+        else return;
+        e.accepted = true;
+    }
 
     readonly property var actions: [
         { id: "lock",     icon: "\u{f033e}", label: "Lock",     confirm: false, color: Theme.text,
@@ -42,6 +53,7 @@ Dropdown {
     FileView { id: up; path: "/proc/uptime"; blockLoading: true }
     onOpenChanged: {
         armed = "";
+        sel = 0;
         if (!open) return;
         up.reload();
         const s = Math.floor(parseFloat(up.text()));
@@ -75,11 +87,12 @@ Dropdown {
             Rectangle {
                 id: row
                 required property var modelData
+                required property int index
                 readonly property bool isArmed: panel.armed === modelData.id
                 width: parent.width
                 height: 32
                 color: isArmed ? Qt.rgba(modelData.color.r, modelData.color.g, modelData.color.b, 0.18)
-                     : area.containsMouse ? Theme.surface0 : "transparent"
+                     : area.containsMouse || panel.sel === index ? Theme.surface0 : "transparent"
 
                 BarText {
                     id: icon
@@ -88,7 +101,7 @@ Dropdown {
                     anchors.verticalCenter: parent.verticalCenter
                     text: row.modelData.icon
                     font.pixelSize: 16
-                    color: row.isArmed || area.containsMouse ? row.modelData.color : Theme.subtext0
+                    color: row.isArmed || area.containsMouse || panel.sel === row.index ? row.modelData.color : Theme.subtext0
                 }
                 BarText {
                     anchors.left: icon.right
@@ -104,6 +117,7 @@ Dropdown {
                     anchors.fill: parent
                     hoverEnabled: true
                     cursorShape: Qt.PointingHandCursor
+                    onEntered: panel.sel = row.index
                     onClicked: panel.run(row.modelData)
                 }
             }

@@ -21,8 +21,8 @@ hl.bind(mainMod .. " + SHIFT + P", hl.dsp.exec_cmd("bitwarden-desktop"), { descr
 hl.bind(mainMod .. " + ALT + L", hl.dsp.exec_cmd("hyprlock"), { description = "Lock screen: hyprlock" })
 hl.bind(
 	mainMod .. " + Escape",
-	hl.dsp.exec_cmd("power-menu"),
-	{ description = "Session menu: power-menu" }
+	hl.dsp.exec_cmd("bar-panel power"),
+	{ description = "Session menu: bar power dropdown" }
 )
 hl.bind(
 	mainMod .. " + V",
