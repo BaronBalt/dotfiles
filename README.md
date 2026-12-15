@@ -6,8 +6,14 @@ Hyprland desktop on CachyOS, themed Catppuccin Mocha (mauve).
 git clone --recurse-submodules https://github.com/BaronBalt/dotfiles ~/dotfiles
 cd ~/dotfiles
 
+# home-path filter: qt5ct/qt6ct save absolute paths; the repo keeps them as ~
+git config filter.homepath.clean 'sed "s|$HOME/|~/|g"'
+git config filter.homepath.smudge 'sed "s|=~/|=$HOME/|g"'
+git config filter.homepath.required true
+rm qt5ct/qt5ct.conf qt6ct/qt6ct.conf && git checkout -- qt5ct qt6ct
+
 # configs: link whole folders into ~/.config
-for d in hypr quickshell kitty fuzzel swaync swayosd gtk-3.0 gtk-4.0 qt5ct qt6ct; do
+for d in hypr quickshell kitty fuzzel swaync swayosd gtk-3.0 gtk-4.0 qt5ct qt6ct pipewire wireplumber; do
   ln -s ~/dotfiles/$d ~/.config/$d
 done
 
@@ -64,7 +70,16 @@ GTK 3/4 CSS overrides (`gtk-3.0`, `gtk-4.0`), and Qt via `qt5ct`/`qt6ct`
 - `fuzzel-calc`: running calculator in fuzzel (`bc`); enter `y` to copy the result
 - `mic-setup`: pins an AT2020USB+ to 0 dB hardware gain and 60% capture volume at login
 
+## pipewire / wireplumber
+
+The rest of the AT2020USB+ fix:
+
+- `wireplumber/.../50-at2020-soft-mixer.conf`: soft-mixer, so the desktop volume slider never touches the mic's
+  hardware gain (which goes up to +21 dB)
+- `pipewire/.../99-block-source-volume.conf`: stops Vesktop's WebRTC gain control and Proton/Wine games from
+  changing the mic's device volume
+
 ## systemd/user
 
 - `mic-setup.service`: runs `mic-setup` whenever WirePlumber starts
-- `nvibrant.service`: applies NVIDIA digital vibrance with nvibrant at login
+- `nvibrant.service`: applies NVIDIA digital vibrance with nvibrant at login (the only place it runs)
