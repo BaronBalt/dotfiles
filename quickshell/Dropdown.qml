@@ -34,7 +34,6 @@ PopupWindow {
     // stay mapped while the close animation plays (a timer, because binding
     // visibility to the frame's position loops through its layout)
     visible: open || closing.running
-    onOpenChanged: if (!open) closing.restart()
 
     Timer { id: closing; interval: 240 }
 
@@ -43,9 +42,19 @@ PopupWindow {
         function toggle(): void { dd.toggle(); }
     }
 
+    // The bar switches to taking the keyboard when a dropdown opens (Bar.qml);
+    // starting the grab in the same instant gets it cancelled, so wait a beat.
+    property bool grabReady: false
+    Timer { id: grabDelay; interval: 120; onTriggered: dd.grabReady = dd.open }
+    onOpenChanged: {
+        grabReady = false;
+        if (open) grabDelay.restart();
+        else closing.restart();
+    }
+
     HyprlandFocusGrab {
         windows: [dd, dd.bar]
-        active: dd.open
+        active: dd.open && dd.grabReady
         onCleared: dd.close()
     }
 

@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import Quickshell.Wayland
 
 PanelWindow {
     id: bar
@@ -16,6 +17,28 @@ PanelWindow {
 
     // name of the dropdown currently open on this bar ("" = none); see Dropdown.qml
     property string openPanel: ""
+
+    // A bar normally never takes the keyboard. While a dropdown is open it grabs
+    // it, so the dropdown (a popup of this window) can be driven by keys; keys
+    // arrive here and are passed to whichever dropdown is open.
+    WlrLayershell.keyboardFocus: openPanel !== "" ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+    readonly property var panels: [sysPanel, calendarPanel, mediaPanel, nightPanel, btPanel, soundPanel, powerPanel]
+
+    Item {
+        id: keyRouter
+        focus: true
+        Keys.onPressed: e => {
+            const p = bar.panels.find(x => x.open);
+            if (!p) return;
+            if (e.key === Qt.Key_Escape) {
+                p.close();
+                e.accepted = true;
+            } else {
+                p.keyPressed(e);
+            }
+        }
+    }
+    onOpenPanelChanged: if (openPanel !== "") keyRouter.forceActiveFocus()
 
     // Left
     Row {
