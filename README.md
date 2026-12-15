@@ -48,6 +48,8 @@ It started as a port of a Waybar config and grew dropdowns for most modules:
 - **Night light**: hyprsunset temperature, brightness, presets and an on/off schedule
 - **Bluetooth**: power, connect/disconnect, scan and pair
 - **Sound**: output/input devices with live levels, per-app volume, headset battery (headsetcontrol)
+- **Notifications**: swaync bell with unread count; click opens the panel, right click toggles do-not-disturb
+- **Power**: lock, log out, suspend, reboot, shut down (the last three ask for a second click)
 
 Every dropdown can also be toggled from a shell, e.g. `qs ipc call sound-DP-2 toggle`.
 

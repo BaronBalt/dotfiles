@@ -297,6 +297,6 @@ hl.bind(
 -- ─── Exit / power ───
 hl.bind(
 	"CTRL + ALT + Delete",
-	hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch exit"),
+	hl.dsp.exec_cmd("command -v hyprshutdown >/dev/null 2>&1 && hyprshutdown || hyprctl dispatch 'hl.dsp.exit()'"),
 	{ description = "Exit Hyprland" }
 )

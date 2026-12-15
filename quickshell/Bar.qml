@@ -29,6 +29,12 @@ PanelWindow {
         }
     }
 
+    PowerPanel {
+        id: powerPanel
+        target: power
+        bar: bar
+    }
+
     NightLightPanel {
         id: nightPanel
         target: sunset
@@ -101,9 +107,15 @@ PanelWindow {
                 else if (m.button === Qt.RightButton) Quickshell.execDetached(["pavucontrol"]);
             }
         }
+        Notifications {}
         Module {
+            id: power
             text: "⏻"
-            onClicked: Quickshell.execDetached(["power-menu"])  // ~/.local/bin/power-menu (fuzzel)
+            // left: power dropdown; right: the fuzzel power-menu (also on the keybind)
+            onClicked: m => {
+                if (m.button === Qt.RightButton) Quickshell.execDetached(["power-menu"]);
+                else powerPanel.toggle();
+            }
         }
         Item { width: 2; height: 1 } // waybar's trailing margin-right
     }
