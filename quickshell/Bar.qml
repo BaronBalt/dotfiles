@@ -134,11 +134,7 @@ PanelWindow {
         Module {
             id: power
             text: "⏻"
-            // left: power dropdown; right: the fuzzel power-menu (also on the keybind)
-            onClicked: m => {
-                if (m.button === Qt.RightButton) Quickshell.execDetached(["power-menu"]);
-                else powerPanel.toggle();
-            }
+            onClicked: powerPanel.toggle()
         }
         Item { width: 2; height: 1 } // waybar's trailing margin-right
     }

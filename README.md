@@ -57,8 +57,7 @@ Every dropdown can also be toggled from a shell on the focused monitor with `bar
 Started by `qs` from `hypr/cfg/autostart.lua`; Super+Shift+R restarts it.
 
 Needs the Waycat font for the cat, JetBrainsMono Nerd Font Propo, and optionally
-hyprsunset, headsetcontrol, nvidia-smi, pavucontrol and blueman. The power button
-runs a `power-menu` script from `PATH`.
+hyprsunset, headsetcontrol, nvidia-smi, pavucontrol and blueman.
 
 ## Theming
 
@@ -70,7 +69,6 @@ GTK 3/4 CSS overrides (`gtk-3.0`, `gtk-4.0`), and Qt via `qt5ct`/`qt6ct`
 ## bin
 
 - `bar-panel`: toggle a bar dropdown on the focused monitor (`bar-panel power`)
-- `power-menu`: lock / logout / suspend / reboot / shutdown picker in fuzzel (right click on the bar's power button)
 - `fuzzel-calc`: running calculator in fuzzel (`bc`); enter `y` to copy the result
 - `mic-setup`: pins an AT2020USB+ to 0 dB hardware gain and 60% capture volume at login
 
