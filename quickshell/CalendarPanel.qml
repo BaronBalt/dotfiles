@@ -18,7 +18,11 @@ Dropdown {
     readonly property date now: clock.date
     property int year: now.getFullYear()
     property int month: now.getMonth()
-    onOpenChanged: if (open) today()
+    onOpenChanged: if (open) {
+        today();
+        // refresh if the last fetch is older than 10 minutes
+        if (Date.now() - Weather.updated.getTime() > 10 * 60 * 1000) Weather.refresh();
+    }
 
     function today() { year = now.getFullYear(); month = now.getMonth(); }
     function shift(n) {
@@ -78,6 +82,83 @@ Dropdown {
             color: Theme.subtext0
             font.pixelSize: 12
             font.weight: Font.Medium
+        }
+    }
+
+    // ── weather ──
+    Rectangle { visible: Weather.ready; width: parent.width; height: 1; color: Theme.surface0 }
+
+    Item {
+        id: weatherNow
+        visible: Weather.ready
+        width: parent.width
+        height: wNow.implicitHeight
+
+        readonly property bool night: {
+            const hm = Qt.formatTime(panel.now, "HH:mm");
+            return hm < Weather.sunrise || hm >= Weather.sunset;
+        }
+
+        Row {
+            id: wNow
+            spacing: 10
+            BarText {
+                anchors.verticalCenter: parent.verticalCenter
+                text: Weather.glyph(Weather.code, weatherNow.night)
+                font.pixelSize: 30
+                color: Theme.blue
+            }
+            Column {
+                anchors.verticalCenter: parent.verticalCenter
+                BarText {
+                    text: Weather.temp + "°C  " + Weather.desc
+                    font.weight: Font.Bold
+                }
+                BarText {
+                    text: "Feels " + Weather.feels + "°  ·  \u{f058e} " + Weather.humidity + "%  ·  \u{f059d} " + Math.round(Weather.wind / 3.6) + " m/s"
+                    color: Theme.subtext0
+                    font.pixelSize: 11
+                    font.weight: Font.Medium
+                }
+                BarText {
+                    text: (Weather.place ? Weather.place + "  ·  " : "") + "\u{f059c} " + Weather.sunrise + "  \u{f059b} " + Weather.sunset
+                    color: Theme.overlay0
+                    font.pixelSize: 11
+                    font.weight: Font.Medium
+                }
+            }
+        }
+    }
+
+    Row {
+        visible: Weather.ready
+        width: parent.width
+        Repeater {
+            model: Weather.days
+            Column {
+                id: day
+                required property var modelData
+                required property int index
+                width: parent.width / Math.max(1, Weather.days.length)
+                spacing: 1
+                BarText {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: day.index === 0 ? "Today" : Qt.formatDate(new Date(day.modelData.date + "T12:00"), "ddd")
+                    color: Theme.subtext0
+                    font.pixelSize: 11
+                }
+                BarText {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: Weather.glyph(day.modelData.code, false)
+                    font.pixelSize: 18
+                    color: Theme.blue
+                }
+                BarText {
+                    anchors.horizontalCenter: parent.horizontalCenter
+                    text: day.modelData.max + "° / " + day.modelData.min + "°"
+                    font.pixelSize: 11
+                }
+            }
         }
     }
 

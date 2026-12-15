@@ -43,6 +43,8 @@ Dropdown {
 
     PwObjectTracker { objects: panel.all }
 
+    onOpenChanged: if (open) HeadsetBattery.refresh()
+
     function label(n) { return n ? (n.description || n.nickname || n.name) : "None"; }
 
     component Header: Item {
@@ -67,6 +69,13 @@ Dropdown {
 
     // ── output ──
     Header { icon: "\u{f057e}"; title: "Output"; detail: panel.label(panel.sink) }
+    BarText {
+        visible: HeadsetBattery.available
+        text: HeadsetBattery.glyph() + "  " + (HeadsetBattery.device || "Headset") + "  ·  " + HeadsetBattery.level + "%"
+            + (HeadsetBattery.charging ? "  charging" : "")
+        color: HeadsetBattery.low ? Theme.red : HeadsetBattery.charging ? Theme.green : Theme.subtext0
+        font.pixelSize: 12
+    }
     NodeControl {
         width: parent.width
         nodes: panel.sink ? [panel.sink] : []
