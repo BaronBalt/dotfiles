@@ -63,12 +63,21 @@ Row {
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
                 onClicked: root.focusWorkspace(String(button.ws.id))
+
+                // When the bar takes the keyboard (a dropdown opening), Qt sends it a
+                // fake pointer entry at its top-left pixel, right where the first dot
+                // sits. Only count the hover once the pointer is anywhere else.
+                property bool real: false
+                function check(x, y) { real = real || x !== 0 || y !== 0; }
+                onEntered: check(mouseX, mouseY)
+                onPositionChanged: m => check(m.x, m.y)
+                onExited: real = false
             }
 
             // hover: list the windows on this workspace ("App  ·  title")
             Tooltip {
                 target: button
-                shown: hover.containsMouse
+                shown: hover.containsMouse && hover.real
                 text: button.ws.toplevels.values.map(t => root.windowLine(t)).join("\n")
             }
         }
