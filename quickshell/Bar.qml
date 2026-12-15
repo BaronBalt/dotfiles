@@ -103,7 +103,7 @@ PanelWindow {
         }
         Module {
             text: "⏻"
-            onClicked: Quickshell.execDetached(["/home/buddha/.local/bin/power-menu"])
+            onClicked: Quickshell.execDetached(["power-menu"])  // ~/.local/bin/power-menu (fuzzel)
         }
         Item { width: 2; height: 1 } // waybar's trailing margin-right
     }
