@@ -29,10 +29,10 @@ Module {
     text: player ? clip((isSpotify ? " " : "\u{f075a} ") + track(player)) : ""
     tooltip: player ? track(player) + (player.trackAlbum ? " [" + player.trackAlbum + "]" : "") : ""
 
-    // left click opens the media dropdown (Bar.qml); middle play/pause, right next
+    // left click opens the media dropdown (Bar.qml); right play/pause, middle next
     onClicked: m => {
         if (!player) return;
-        if (m.button === Qt.MiddleButton) player.togglePlaying();
-        else if (m.button === Qt.RightButton && player.canGoNext) player.next();
+        if (m.button === Qt.RightButton && player.canTogglePlaying) player.togglePlaying();
+        else if (m.button === Qt.MiddleButton && player.canGoNext) player.next();
     }
 }
