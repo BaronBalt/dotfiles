@@ -26,6 +26,6 @@ hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1 })
 
 hl.config({
 	cursor = {
-		default_monitor = "DP-2",
+		default_monitor = "desc:Acer Technologies XV272U V3 1322131231233",
 	},
 })

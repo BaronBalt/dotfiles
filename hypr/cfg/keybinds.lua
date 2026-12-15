@@ -199,10 +199,12 @@ local smw = require("plugins.split-monitor-workspaces")
 smw.setup({
 	workspace_count = 4,
 
+	-- by description, not port, so swapping cables keeps the numbering
+	-- (left 1-4, middle 5-8, right 9-12)
 	monitor_priority = {
-		"HDMI-A-1",
-		"DP-2",
-		"DP-3",
+		"desc:Acer Technologies Acer G245HQ LKK0W0144300",
+		"desc:Acer Technologies XV272U V3 1322131231233",
+		"desc:HP Inc. OMEN by HP 25 3CQ8221847",
 	},
 
 	keep_focused = true,
