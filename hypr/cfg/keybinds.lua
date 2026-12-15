@@ -5,7 +5,7 @@ local mainMod = "SUPER" -- Sets "Windows" key as main modifier
 
 hl.config({
 	binds = {
-		workspace_back_and_forth = true,
+		workspace_back_and_forth = false, -- Super+<current workspace> does nothing
 		scroll_event_delay = 150,
 	},
 })
