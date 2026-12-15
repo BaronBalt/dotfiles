@@ -1,17 +1,29 @@
 import QtQuick
+import Quickshell
 import Quickshell.Services.Mpris
 
 // Now playing from any MPRIS player, truncated to 37 chars like waybar's max-length.
-// Picks, in order: Spotify if playing, anything playing, Spotify, anything with a track.
+// Shows the player that most recently started playing, even after it's paused.
+// Until something plays: whatever is playing, then Spotify, then anything with a track.
 Module {
     id: root
+    property var last: null   // player that most recently started playing
     readonly property var player: {
         const ps = Mpris.players.values.filter(p => p.trackTitle !== "");
         const spotify = p => /spotify/i.test(p.identity + p.dbusName);
-        return ps.find(p => p.isPlaying && spotify(p))
+        return (ps.includes(last) ? last : null)
             ?? ps.find(p => p.isPlaying)
             ?? ps.find(spotify)
             ?? ps[0] ?? null;
+    }
+
+    Instantiator {
+        model: Mpris.players
+        Connections {
+            required property MprisPlayer modelData
+            target: modelData
+            function onIsPlayingChanged() { if (modelData.isPlaying) root.last = modelData; }
+        }
     }
     readonly property bool isSpotify: player !== null && /spotify/i.test(player.identity + player.dbusName)
     readonly property int maxLength: 37
