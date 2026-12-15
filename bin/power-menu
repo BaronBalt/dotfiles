@@ -1,0 +1,10 @@
+#!/bin/sh
+# Session/power menu via fuzzel (replaces noctalia sessionMenu)
+choice=$(printf '󰌾  Lock\n󰍃  Logout\n󰒲  Suspend\n󰜉  Reboot\n󰐥  Shutdown' | fuzzel --dmenu --lines 5 --prompt 'power> ')
+case "$choice" in
+    *Lock)     pidof hyprlock || hyprlock ;;
+    *Logout)   hyprctl dispatch exit ;;
+    *Suspend)  systemctl suspend ;;
+    *Reboot)   systemctl reboot ;;
+    *Shutdown) systemctl poweroff ;;
+esac

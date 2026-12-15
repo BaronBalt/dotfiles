@@ -1,0 +1,12 @@
+[Unit]
+Description=Apply NVIDIA digital vibrance via nvibrant
+After=graphical-session.target
+PartOf=graphical-session.target
+
+[Service]
+Type=oneshot
+ExecStartPre=/usr/bin/sleep 2
+ExecStart=/usr/bin/nvibrant 512 512 512 512 512 512 512 512
+
+[Install]
+WantedBy=graphical-session.target

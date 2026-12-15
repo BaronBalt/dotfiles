@@ -1,0 +1,22 @@
+/* Catppuccin Mocha */
+window {
+    background: rgba(30, 30, 46, 0.95);
+    border-radius: 16px;
+    border: 1px solid #cba6f7;
+}
+
+label {
+    color: #cdd6f4;
+}
+
+image {
+    color: #cdd6f4;
+}
+
+progressbar trough {
+    background: #313244;
+}
+
+progressbar progress {
+    background: #cba6f7;
+}

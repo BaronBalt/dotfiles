@@ -1,0 +1,59 @@
+#!/usr/bin/env bash
+# AT2020USB+ : pin the mic to a known-good state at login.
+#
+#   * hardware capture gain -> 0 dB (the device can boost up to +21 dB;
+#     soft-mixer keeps PipeWire from touching this, so it must be set here)
+#   * PipeWire/PulseAudio source volume -> 60 % (pure software volume,
+#     100 % = neutral, see wireplumber.conf.d/50-at2020-soft-mixer.conf).
+#     This is the number pavucontrol / pactl / wpctl all show.
+#
+# WirePlumber restores its own saved route volume from
+# ~/.local/state/wireplumber/default-routes when the device shows up, and that
+# can land *after* the node is visible -- so setting the volume once races and
+# loses. Instead we hold the value for a few seconds and re-assert it if
+# anything overwrites it.
+#
+# Run by mic-setup.service whenever WirePlumber starts.
+set -uo pipefail
+
+CARD="AT2020USB"
+SOURCE="alsa_input.usb-audio-technica_AT2020USB_-00.analog-stereo"
+VOLUME="60"          # percent, as shown in pavucontrol
+HOLD_SECONDS=15
+
+current_volume() {
+	pactl get-source-volume "$SOURCE" 2>/dev/null |
+		grep -oP '^Volume:.*?/\s*\K[0-9]+(?=%)' | head -1
+}
+
+# The USB card and the PipeWire node do not appear instantly at login.
+for _ in $(seq 60); do
+	if [ -d "/proc/asound/$CARD" ] && [ -n "$(current_volume)" ]; then
+		break
+	fi
+	sleep 0.5
+done
+
+if [ ! -d "/proc/asound/$CARD" ]; then
+	echo "mic-setup: card $CARD not present, nothing to do" >&2
+	exit 0
+fi
+
+corrections=0
+for i in $(seq $((HOLD_SECONDS * 2))); do
+	gain=$(amixer -c "$CARD" sget 'Mic' 2>/dev/null | grep -oPm1 '\[\K-?[0-9.]+(?=dB\])')
+	if [ "$gain" != "0.00" ]; then
+		amixer -c "$CARD" sset 'Mic' 0dB unmute >/dev/null
+		[ "$i" -gt 1 ] && corrections=$((corrections + 1))
+	fi
+
+	vol=$(current_volume)
+	if [ -n "$vol" ] && [ "$vol" != "$VOLUME" ]; then
+		pactl set-source-volume "$SOURCE" "${VOLUME}%"
+		[ "$i" -gt 1 ] && corrections=$((corrections + 1))
+	fi
+
+	sleep 0.5
+done
+
+echo "mic-setup: $CARD held at 0 dB gain / ${VOLUME}% for ${HOLD_SECONDS}s ($corrections late correction(s))"

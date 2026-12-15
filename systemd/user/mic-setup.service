@@ -1,0 +1,13 @@
+[Unit]
+Description=Pin AT2020USB+ mic gain and capture level
+After=wireplumber.service
+Requisite=wireplumber.service
+PartOf=graphical-session.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=no
+ExecStart=%h/.local/bin/mic-setup
+
+[Install]
+WantedBy=wireplumber.service

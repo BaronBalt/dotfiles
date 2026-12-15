@@ -4,8 +4,19 @@ Hyprland desktop on CachyOS, themed Catppuccin Mocha (mauve).
 
 ```sh
 git clone --recurse-submodules https://github.com/BaronBalt/dotfiles ~/dotfiles
-ln -s ~/dotfiles/hypr ~/.config/hypr
-ln -s ~/dotfiles/quickshell ~/.config/quickshell
+cd ~/dotfiles
+
+# configs: link whole folders into ~/.config
+for d in hypr quickshell kitty fuzzel swaync swayosd gtk-3.0 gtk-4.0 qt5ct qt6ct; do
+  ln -s ~/dotfiles/$d ~/.config/$d
+done
+
+# scripts and user services: link single files (those folders hold other things)
+mkdir -p ~/.local/bin ~/.config/systemd/user
+ln -s ~/dotfiles/bin/* ~/.local/bin/
+ln -s ~/dotfiles/systemd/user/*.service ~/.config/systemd/user/
+systemctl --user daemon-reload
+systemctl --user enable mic-setup.service nvibrant.service
 ```
 
 ## hypr
@@ -39,3 +50,21 @@ Started by `qs` from `hypr/cfg/autostart.lua`; Super+Shift+R restarts it.
 Needs the Waycat font for the cat, JetBrainsMono Nerd Font Propo, and optionally
 hyprsunset, headsetcontrol, nvidia-smi, pavucontrol and blueman. The power button
 runs a `power-menu` script from `PATH`.
+
+## Theming
+
+Catppuccin Mocha with the mauve accent everywhere:
+`kitty` (with `current-theme.conf`), `fuzzel`, `swaync` and `swayosd` styles,
+GTK 3/4 CSS overrides (`gtk-3.0`, `gtk-4.0`), and Qt via `qt5ct`/`qt6ct`
+(Fusion + a Mocha colour scheme; set `QT_QPA_PLATFORMTHEME=qt6ct`, which covers Qt5 too).
+
+## bin
+
+- `power-menu`: lock / logout / suspend / reboot / shutdown picker in fuzzel (bar power button)
+- `fuzzel-calc`: running calculator in fuzzel (`bc`); enter `y` to copy the result
+- `mic-setup`: pins an AT2020USB+ to 0 dB hardware gain and 60% capture volume at login
+
+## systemd/user
+
+- `mic-setup.service`: runs `mic-setup` whenever WirePlumber starts
+- `nvibrant.service`: applies NVIDIA digital vibrance with nvibrant at login
