@@ -16,6 +16,22 @@ Row {
 
     // Hyprland is on the Lua config, where IPC dispatch takes a Lua expression
     // (the classic "workspace 5" form errors out), so ws.activate() can't be used.
+    function appName(t) {
+        const id = (t.wayland && t.wayland.appId) || (t.lastIpcObject && t.lastIpcObject.class) || "";
+        const known = { "com.anthropic.Claude": "Claude", "discord": "Discord", "vesktop": "Discord",
+                        "zen": "Zen", "kitty": "kitty", "spotify": "Spotify", "thunar": "Thunar" };
+        if (known[id]) return known[id];
+        const last = id.split(".").pop();   // org.gnome.Nautilus -> Nautilus
+        return last ? last.charAt(0).toUpperCase() + last.slice(1) : "Window";
+    }
+    function windowLine(t) {
+        const app = appName(t);
+        let title = (t.title || "").replace(/\s+[-—|]\s+(Zen Browser|Mozilla Firefox|Discord)$/, "");
+        if (title === app || title === "") return app;
+        if (title.length > 60) title = title.slice(0, 59) + "…";
+        return app + "  ·  " + title;
+    }
+
     function focusWorkspace(target) {
         Hyprland.dispatch('hl.dsp.focus({ workspace = "' + target + '" })');
     }
@@ -42,9 +58,18 @@ Row {
             }
 
             MouseArea {
+                id: hover
                 anchors.fill: parent
+                hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
                 onClicked: root.focusWorkspace(String(button.ws.id))
+            }
+
+            // hover: list the windows on this workspace ("App  ·  title")
+            Tooltip {
+                target: button
+                shown: hover.containsMouse
+                text: button.ws.toplevels.values.map(t => root.windowLine(t)).join("\n")
             }
         }
     }
