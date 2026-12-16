@@ -6,7 +6,7 @@ import Quickshell.Services.Notifications
 
 // The notification daemon (replaces swaync). Keeps the history shown in the
 // bell dropdown, the pop-ups currently on screen, and do-not-disturb.
-//   qs ipc call notifications toggleDnd | clearAll
+//   qs ipc call notifications toggleDnd | clearAll | dismissApp <app name>
 Singleton {
     id: root
 
@@ -115,6 +115,8 @@ Singleton {
         target: "notifications"
         function toggleDnd(): void { root.toggleDnd(); }
         function clearAll(): void { root.clearAll(); }
+        // e.g. qs ipc call notifications dismissApp Screenshot
+        function dismissApp(app: string): void { for (const e of root.list.filter(x => x.n.appName === app)) e.n.dismiss(); }
     }
 
     FileView {

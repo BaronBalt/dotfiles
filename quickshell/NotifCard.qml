@@ -19,6 +19,8 @@ Rectangle {
         return Quickshell.iconPath(s, true);
     }
     readonly property string picture: resolve(n.image)
+    // screenshots (bin/screenshot) get a large preview instead of a thumbnail
+    readonly property bool isShot: n.hints.category === "screenshot" && picture !== ""
     readonly property string icon: resolve(n.appIcon)
 
     width: parent ? parent.width : 380
@@ -48,7 +50,7 @@ Rectangle {
         // the notification's picture, else the app's icon
         Image {
             id: pic
-            visible: card.picture !== "" && status !== Image.Error
+            visible: card.picture !== "" && !card.isShot && status !== Image.Error
             width: 40
             height: 40
             source: card.picture
@@ -101,6 +103,17 @@ Rectangle {
                 font.pixelSize: 12
                 font.weight: Font.Medium
                 onLinkActivated: link => Qt.openUrlExternally(link)
+            }
+            Image {
+                visible: card.isShot
+                width: parent.width
+                height: visible ? Math.min(200, implicitHeight * width / Math.max(1, implicitWidth)) : 0
+                source: card.isShot ? card.picture : ""
+                fillMode: Image.PreserveAspectFit
+                horizontalAlignment: Image.AlignLeft
+                asynchronous: true
+                cache: false
+                sourceSize.width: 720
             }
             // progress bar for apps that send one (volume, downloads)
             Rectangle {

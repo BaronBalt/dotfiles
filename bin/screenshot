@@ -1,0 +1,62 @@
+#!/usr/bin/env bash
+# Screenshot to the clipboard, with a preview notification offering Save / Open.
+#   screenshot region   drag an area, or click a window to take all of it
+#   screenshot window   the focused window
+#   screenshot screen   the focused monitor
+#   screenshot all      every monitor
+# Nothing is written to disk unless you press Save (to ~/Pictures/Screenshots);
+# the preview lives in $XDG_RUNTIME_DIR (RAM) and the last 20 are kept there.
+set -o pipefail
+mode=${1:-region}
+tmpdir="${XDG_RUNTIME_DIR:-/tmp}/screenshots"
+savedir="$HOME/Pictures/Screenshots"
+mkdir -p "$tmpdir"
+name="Screenshot_$(date +%Y-%m-%d_%H-%M-%S).png"
+file="$tmpdir/$name"
+
+case $mode in
+region)
+    # windows on the visible workspaces, so a click (no drag) takes a whole window
+    boxes=$(hyprctl -j monitors | jq -r '[.[].activeWorkspace.id] | @json' | {
+        read -r ws
+        hyprctl -j clients | jq -r --argjson ws "$ws" \
+            '.[] | select(.mapped and (.hidden | not) and ([.workspace.id] | inside($ws))) | "\(.at[0]),\(.at[1]) \(.size[0])x\(.size[1])"'
+    })
+    # Catppuccin Mocha, like the bar: dimmed base, mauve outline, size shown
+    geom=$(slurp -d -w 2 -b 1e1e2e99 -c cba6f7ff -s cba6f714 -B cba6f722 \
+        -F "JetBrainsMono Nerd Font Propo" <<<"$boxes") || exit 0   # Esc cancels
+    # a click without dragging comes back as 1x1: take the window under it
+    if [[ $geom =~ ^(-?[0-9]+),(-?[0-9]+)\ 1x1$ ]]; then
+        px=${BASH_REMATCH[1]} py=${BASH_REMATCH[2]}
+        win=$(while read -r pos dim; do
+            x=${pos%,*} y=${pos#*,} w=${dim%x*} h=${dim#*x}
+            (( px >= x && px < x + w && py >= y && py < y + h )) && { echo "$pos $dim"; break; }
+        done <<<"$boxes")
+        [[ -n $win ]] && geom=$win
+    fi
+    grim -g "$geom" "$file" ;;
+window)
+    geom=$(hyprctl -j activewindow | jq -r 'select(.at) | "\(.at[0]),\(.at[1]) \(.size[0])x\(.size[1])"')
+    [[ -n $geom ]] || exit 1
+    grim -g "$geom" "$file" ;;
+screen)
+    grim -o "$(hyprctl -j monitors | jq -r '.[] | select(.focused) | .name')" "$file" ;;
+all)
+    grim "$file" ;;
+*)
+    echo "usage: screenshot region|window|screen|all" >&2; exit 2 ;;
+esac || exit 1
+
+wl-copy --type image/png < "$file"
+ls -1t "$tmpdir"/*.png 2>/dev/null | tail -n +21 | xargs -r rm --
+
+size=$(file -b "$file" | grep -o '[0-9]* x [0-9]*' | sed 's/ x /×/')
+action=$(timeout 600 notify-send -a Screenshot -c screenshot -i "$file" \
+    -A save=Save -A open=Open "Screenshot copied" "$size  ·  $mode")
+case $action in
+save)
+    mkdir -p "$savedir" && cp "$file" "$savedir/$name" &&
+        notify-send -a Screenshot -u low -i "$savedir/$name" "Screenshot saved" "~/Pictures/Screenshots/$name" ;;
+open)
+    xdg-open "$file" ;;
+esac

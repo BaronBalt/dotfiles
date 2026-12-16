@@ -284,17 +284,13 @@ hl.bind(mainMod .. " + mouse:273", hl.dsp.window.resize(), { mouse = true })
 hl.bind(mainMod .. " + S", hl.dsp.workspace.toggle_special("magic"))
 hl.bind(mainMod .. " + SHIFT + S", hl.dsp.window.move({ workspace = "special:magic" }))
 
--- ─── Screenshots (copy to clipboard, never written to disk) ───
--- NOTE: needs grim + slurp installed: sudo pacman -S grim slurp
-hl.bind("CTRL + SHIFT + 1", hl.dsp.exec_cmd('grim -g "$(slurp)" - | wl-copy'), { description = "Screenshot: region" })
-hl.bind("CTRL + SHIFT + 2", hl.dsp.exec_cmd("grim - | wl-copy"), { description = "Screenshot: screen" })
-hl.bind(
-	"CTRL + SHIFT + 3",
-	hl.dsp.exec_cmd(
-		'grim -g "$(hyprctl activewindow -j | jq -r \'"\\(.at[0]),\\(.at[1]) \\(.size[0])x\\(.size[1])"\')" - | wl-copy'
-	),
-	{ description = "Screenshot: window" }
-)
+-- ─── Screenshots ───
+-- Copied to the clipboard; the preview notification has Save (~/Pictures/Screenshots)
+-- and Open. In region mode, click a window instead of dragging to take all of it.
+-- ~/dotfiles/bin/screenshot; `screenshot all` takes every monitor.
+hl.bind("CTRL + SHIFT + 1", hl.dsp.exec_cmd("screenshot region"), { description = "Screenshot: region" })
+hl.bind("CTRL + SHIFT + 2", hl.dsp.exec_cmd("screenshot window"), { description = "Screenshot: window" })
+hl.bind("CTRL + SHIFT + 3", hl.dsp.exec_cmd("screenshot screen"), { description = "Screenshot: monitor" })
 
 -- ─── Exit / power ───
 hl.bind(
