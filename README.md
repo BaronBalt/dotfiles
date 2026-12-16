@@ -13,7 +13,7 @@ git config filter.homepath.required true
 rm qt5ct/qt5ct.conf qt6ct/qt6ct.conf && git checkout -- qt5ct qt6ct
 
 # configs: link whole folders into ~/.config
-for d in hypr quickshell kitty gtk-3.0 gtk-4.0 qt5ct qt6ct pipewire wireplumber; do
+for d in hypr quickshell kitty satty gtk-3.0 gtk-4.0 qt5ct qt6ct pipewire wireplumber; do
   ln -s ~/dotfiles/$d ~/.config/$d
 done
 
@@ -75,14 +75,14 @@ hyprsunset, headsetcontrol, nvidia-smi, pavucontrol and blueman.
 ## Theming
 
 Catppuccin Mocha with the mauve accent everywhere:
-`kitty` (with `current-theme.conf`),
+`kitty` (with `current-theme.conf`), `satty` (Mocha palette, square shapes),
 GTK 3/4 CSS overrides (`gtk-3.0`, `gtk-4.0`), and Qt via `qt5ct`/`qt6ct`
 (Fusion + a Mocha colour scheme; set `QT_QPA_PLATFORMTHEME=qt6ct`, which covers Qt5 too).
 
 ## bin
 
 - `screenshot region|window|screen|all`: copies to the clipboard and shows a preview notification
-  (click it to edit in GIMP) with Save (to `~/Pictures/Screenshots`) and Open. Region uses slurp in Mocha colours; click a
+  (click it to mark it up in satty) with Save (to `~/Pictures/Screenshots`) and Open. Region uses slurp in Mocha colours; click a
   window instead of dragging to take all of it. Ctrl+Shift+1/2/3 = region / window / monitor
 - `bar-panel`: toggle a bar dropdown on the focused monitor (`bar-panel power`)
 - `mic-setup`: pins an AT2020USB+ to 0 dB hardware gain and 60% capture volume at login

@@ -1,0 +1,38 @@
+# satty (screenshot annotation), opened by clicking a screenshot's preview
+# notification (bin/screenshot). Options as of satty 0.23.
+# Enter or Ctrl+C copies the edited image and closes; Ctrl+S saves it to
+# ~/Pictures/Screenshots; Esc closes without copying.
+
+[general]
+resize = { mode = "smart" }
+floating-hack = true
+no-window-decoration = true
+initial-tool = "arrow"
+copy-command = "wl-copy"
+early-exit = ["all"]
+actions-on-enter = ["save-to-clipboard"]
+actions-on-escape = ["exit"]
+output-filename = "~/Pictures/Screenshots/Screenshot_%Y-%m-%d_%H-%M-%S-edited.png"
+notification-thumbnail = "screenshot"
+
+# square corners and lines, like the bar
+[style]
+color = 1
+round-caps = false
+corner-radius = 0
+
+[font]
+family = "JetBrainsMono Nerd Font Propo"
+style = "Bold"
+
+# Catppuccin Mocha: mauve first (the default), then red, peach, yellow, green, blue, text
+[color-palette]
+palette = [
+    "#cba6f7ff",
+    "#f38ba8ff",
+    "#fab387ff",
+    "#f9e2afff",
+    "#a6e3a1ff",
+    "#89b4faff",
+    "#cdd6f4ff",
+]
