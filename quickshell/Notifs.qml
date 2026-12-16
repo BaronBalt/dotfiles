@@ -26,7 +26,10 @@ Singleton {
         if (def) def.invoke();
         if (!def || !e.n.resident) dismiss(e);
     }
-    function dismiss(e) { if (list.includes(e) || popups.includes(e)) e.n.dismiss(); }
+    // cards get a copy of their entry (Repeater models copy JS objects), so
+    // entries are always looked up by their notification
+    function entry(n) { return list.find(x => x.n === n) ?? popups.find(x => x.n === n) ?? null; }
+    function dismiss(e) { if (entry(e.n)) e.n.dismiss(); }
 
     // pop-up timeout: the app's own, else 5 s low / 10 s normal / stays for critical
     function timeout(n) {
@@ -54,7 +57,9 @@ Singleton {
         popups = popups.filter(x => x.n !== n);
     }
     // hovering a pop-up holds it; it gets 2 more seconds after the pointer leaves
-    function hold(e, on) {
+    function hold(c, on) {
+        const e = popups.find(x => x.n === c.n);
+        if (!e) return;
         e.hold = on;
         if (!on && e.until > 0) e.until = Math.max(e.until, Date.now() + 2000);
     }
