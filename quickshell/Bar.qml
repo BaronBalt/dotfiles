@@ -22,7 +22,7 @@ PanelWindow {
     // it, so the dropdown (a popup of this window) can be driven by keys; keys
     // arrive here and are passed to whichever dropdown is open.
     WlrLayershell.keyboardFocus: openPanel !== "" ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
-    readonly property var panels: [sysPanel, calendarPanel, mediaPanel, nightPanel, btPanel, soundPanel, powerPanel, netPanel]
+    readonly property var panels: [sysPanel, calendarPanel, mediaPanel, nightPanel, btPanel, soundPanel, powerPanel, netPanel, trayPanel]
 
     Item {
         id: keyRouter
@@ -55,6 +55,12 @@ PanelWindow {
     NetworkPanel {
         id: netPanel
         target: net
+        bar: bar
+    }
+
+    TrayPanel {
+        id: trayPanel
+        target: tray
         bar: bar
     }
 
@@ -117,7 +123,11 @@ PanelWindow {
             id: media
             onClicked: m => { if (m.button === Qt.LeftButton) mediaPanel.toggle(); }
         }
-        Tray { bar: bar }
+        Tray {
+            id: tray
+            open: trayPanel.open
+            onClicked: trayPanel.toggle()
+        }
         Sunset {
             id: sunset
             onClicked: m => { if (m.button === Qt.LeftButton) nightPanel.toggle(); }
