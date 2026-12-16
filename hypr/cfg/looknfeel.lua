@@ -10,8 +10,8 @@ hl.config({
 		border_size = 1,
 
 		col = {
-			active_border = "rgb(cba6f7)",
-			inactive_border = "rgba(45475aaa)",
+			active_border = "rgb(cba6f7)", -- mauve
+			inactive_border = "rgb(313244)", -- surface0
 		},
 
 		resize_on_border = false,
@@ -31,7 +31,7 @@ hl.config({
 			enabled = true,
 			range = 4,
 			render_power = 3,
-			color = 0xee1a1a1a,
+			color = 0xee11111b, -- crust
 		},
 
 		blur = {
@@ -51,10 +51,10 @@ hl.config({
 			height = 8,
 			indicator_height = 6,
 			indicator_gap = 2,
-			rounding = 4,
+			rounding = 0,
 			col = {
-				active = "rgb(ea7fff)",
-				inactive = "rgb(613583)",
+				active = "rgb(cba6f7)", -- mauve, like the active border
+				inactive = "rgb(45475a)", -- surface1
 			},
 		},
 	},
