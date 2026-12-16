@@ -77,7 +77,7 @@ hyprsunset, headsetcontrol, nvidia-smi, pavucontrol and blueman.
 Catppuccin Mocha with the mauve accent everywhere:
 `kitty` (with `current-theme.conf`),
 `dbus-1/services/` (Thunar as the "show in folder" handler; link into `~/.local/share/dbus-1/services`), `satty` (Mocha palette, square shapes),
-`btop` (Mocha theme, square corners), `fastfetch` (the fish greeting: a pixel-art cat drawn from `cat.txt` by `make-cat.py`, shown as a kitty image, with Mocha keys),
+`btop` (Mocha theme, square corners), `fastfetch` (the fish greeting, `greeting.fish`: the bar's cat running beside the info, a GIF kitty plays itself; add `source ~/.config/fastfetch/greeting.fish` to `config.fish`. `make-cat.py` renders the frames from the Waycat font),
 `zen/` (Zen browser `userChrome.css` + `user.js`; link both into the profile folder,
 `chrome/userChrome.css` and `user.js`, then restart Zen),
 GTK 3/4 CSS overrides (`gtk-3.0`, `gtk-4.0`), and Qt via `qt5ct`/`qt6ct`
