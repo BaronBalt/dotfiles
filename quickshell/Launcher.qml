@@ -9,7 +9,8 @@ import Quickshell.Widgets
 // under the bar on the focused monitor, styled like the dropdowns.
 //   qs ipc call launcher toggle apps|clipboard|calc
 // Keys: type to search, Up/Down (Ctrl+J/K) to move, Enter to choose, Tab to switch
-// mode, Shift+Delete removes a clipboard entry, Esc closes.
+// mode, Shift+Delete removes a clipboard entry, Ctrl+Shift+Delete twice clears
+// the whole history, Esc closes.
 // In Apps, typing a sum (e.g. 12*7 or =sqrt(2)) shows the answer on top.
 PanelWindow {
     id: win
@@ -24,6 +25,7 @@ PanelWindow {
         const s = fm ? Quickshell.screens.find(x => x.name === fm.name) : null;
         if (s) screen = s;
         mode = m || "apps";
+        wipeArmed = false;
         input.text = "";
         sel = 0;
         if (mode === "clipboard") clipLoad.running = true;
@@ -147,6 +149,15 @@ PanelWindow {
         Quickshell.execDetached(["sh", "-c", 'cliphist decode "$1" | wl-copy', "_", c.id]);
         close();
     }
+    // clear all: first press arms it, a second within 4 s wipes the history
+    property bool wipeArmed: false
+    Timer { id: disarm; interval: 4000; onTriggered: win.wipeArmed = false }
+    function wipeClips() {
+        if (!wipeArmed) { wipeArmed = true; disarm.restart(); return; }
+        wipeArmed = false;
+        Quickshell.execDetached(["cliphist", "wipe"]);
+        clips = [];
+    }
     function deleteClip(c) {
         Quickshell.execDetached(["sh", "-c", 'printf "%s\\n" "$1" | cliphist delete', "_", c.line]);
         clips = clips.filter(x => x !== c);
@@ -210,8 +221,36 @@ PanelWindow {
             width: parent.width - 28
             spacing: 10
 
-            // mode tabs
+            // mode tabs, and Clear all in Clipboard mode
+            Item {
+                width: parent.width
+                height: tabs.height
+
+                Rectangle {
+                    anchors.right: parent.right
+                    anchors.verticalCenter: parent.verticalCenter
+                    visible: win.mode === "clipboard" && win.clips.length > 0
+                    width: wipeLbl.implicitWidth + 20
+                    height: 22
+                    color: win.wipeArmed || wa.containsMouse ? Theme.red : Theme.surface0
+                    BarText {
+                        id: wipeLbl
+                        anchors.centerIn: parent
+                        text: win.wipeArmed ? "Click again to clear history" : "Clear all"
+                        font.pixelSize: 12
+                        color: win.wipeArmed || wa.containsMouse ? Theme.mantle : Theme.text
+                    }
+                    MouseArea {
+                        id: wa
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: win.wipeClips()
+                    }
+                }
+
             Row {
+                id: tabs
                 spacing: 18
                 Repeater {
                     model: [{ m: "apps", t: "\u{f003b}  Apps" }, { m: "clipboard", t: "\u{f014c}  Clipboard" }, { m: "calc", t: "\u{f00ec}  Calculator" }]
@@ -230,6 +269,8 @@ PanelWindow {
                         }
                     }
                 }
+            }
+
             }
 
             // search field
@@ -281,6 +322,7 @@ PanelWindow {
                         else if (e.key === Qt.Key_Tab) win.cycle(1);
                         else if (e.key === Qt.Key_Backtab) win.cycle(-1);
                         else if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter) { if (win.rows[win.sel]) win.rows[win.sel].run(); }
+                        else if (e.key === Qt.Key_Delete && ctrl && (e.modifiers & Qt.ShiftModifier)) { if (win.mode === "clipboard") win.wipeClips(); }
                         else if (e.key === Qt.Key_Delete && (e.modifiers & Qt.ShiftModifier)) { const r = win.rows[win.sel]; if (r && r.del) r.del(); }
                         else return;
                         e.accepted = true;
@@ -371,7 +413,7 @@ PanelWindow {
             BarText {
                 width: parent.width
                 horizontalAlignment: Text.AlignRight
-                text: win.mode === "clipboard" ? "Enter copy  ·  Shift+Del remove  ·  Tab switch  ·  Esc close"
+                text: win.mode === "clipboard" ? "Enter copy  ·  Shift+Del remove  ·  Ctrl+Shift+Del clear all  ·  Esc close"
                     : win.mode === "calc" ? "Enter copy  ·  Tab switch  ·  Esc close"
                     : "Enter open  ·  Tab switch  ·  Esc close"
                 color: Theme.overlay0

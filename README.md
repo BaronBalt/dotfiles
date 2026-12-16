@@ -53,7 +53,8 @@ It started as a port of a Waybar config and grew dropdowns for most modules:
   Wi-Fi networks with password entry when there's a Wi-Fi card, Tailscale and the other devices
   in the tailnet; click an address to copy it, right click opens `nmtui`
 - **Launcher** (Super+Space): apps by fuzzy search and how often you use them, clipboard history
-  (Super+V) and a calculator (Super+Insert) in one window; Tab switches between them. Typing a sum
+  (Super+V; Clear all wipes it, after a second click) and a calculator (Super+Insert) in one window;
+  Tab switches between them. Typing a sum
   in Apps shows the answer too. `qs ipc call launcher toggle apps|clipboard|calc`
 - **OSD**: volume, mute, mic mute and output-device changes (from anywhere) and brightness
   (`qs ipc call osd brightness up|down`) shown under the bar; replaces swayosd
