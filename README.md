@@ -65,7 +65,7 @@ hyprsunset, headsetcontrol, nvidia-smi, pavucontrol and blueman.
 ## Theming
 
 Catppuccin Mocha with the mauve accent everywhere:
-`kitty` (with `current-theme.conf`), `fuzzel`, `swaync` and `swayosd` styles,
+`kitty` (with `current-theme.conf`), `fuzzel`, `swaync` (styled and placed like the bar dropdowns) and `swayosd` styles,
 GTK 3/4 CSS overrides (`gtk-3.0`, `gtk-4.0`), and Qt via `qt5ct`/`qt6ct`
 (Fusion + a Mocha colour scheme; set `QT_QPA_PLATFORMTHEME=qt6ct`, which covers Qt5 too).
 
