@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Screenshot to the clipboard, with a preview notification offering Save / Open.
+# Screenshot to the clipboard, with a preview notification: click the preview to
+# edit it in GIMP, or use Save / Open.
 #   screenshot region   drag an area, or click a window to take all of it
 #   screenshot window   the focused window
 #   screenshot screen   the focused monitor
@@ -52,8 +53,11 @@ ls -1t "$tmpdir"/*.png 2>/dev/null | tail -n +21 | xargs -r rm --
 
 size=$(file -b "$file" | grep -o '[0-9]* x [0-9]*' | sed 's/ x /×/')
 action=$(timeout 600 notify-send -a Screenshot -c screenshot -i "$file" \
-    -A save=Save -A open=Open "Screenshot copied" "$size  ·  $mode")
+    -A default=Edit -A save=Save -A open=Open "Screenshot copied" "$size  ·  $mode")
 case $action in
+default)
+    # clicking the notification (the preview) opens it in GIMP
+    if command -v gimp >/dev/null; then gimp "$file"; else xdg-open "$file"; fi ;;
 save)
     mkdir -p "$savedir" && cp "$file" "$savedir/$name" &&
         notify-send -a Screenshot -u low -i "$savedir/$name" "Screenshot saved" "~/Pictures/Screenshots/$name" ;;

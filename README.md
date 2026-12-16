@@ -82,7 +82,7 @@ GTK 3/4 CSS overrides (`gtk-3.0`, `gtk-4.0`), and Qt via `qt5ct`/`qt6ct`
 ## bin
 
 - `screenshot region|window|screen|all`: copies to the clipboard and shows a preview notification
-  with Save (to `~/Pictures/Screenshots`) and Open. Region uses slurp in Mocha colours; click a
+  (click it to edit in GIMP) with Save (to `~/Pictures/Screenshots`) and Open. Region uses slurp in Mocha colours; click a
   window instead of dragging to take all of it. Ctrl+Shift+1/2/3 = region / window / monitor
 - `bar-panel`: toggle a bar dropdown on the focused monitor (`bar-panel power`)
 - `mic-setup`: pins an AT2020USB+ to 0 dB hardware gain and 60% capture volume at login
