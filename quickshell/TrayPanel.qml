@@ -4,19 +4,29 @@ import Quickshell.Widgets
 import Quickshell.Services.SystemTray
 
 // Windows-style tray overflow: a small grid of tray icons under the chevron.
-// Left click activates, right click opens the app's menu, middle click is the
-// secondary action, scroll passes through. Hover shows the app's name.
+// Left click activates, right click opens the app's menu below the icon (the
+// dropdown stays open under it), middle click is the secondary action, scroll
+// passes through. Hover shows the app's name.
 Dropdown {
     id: panel
     name: "tray"
     alignCenter: true
 
     readonly property int cols: Math.max(1, Math.min(4, SystemTray.items.values.length))
-    panelWidth: cols * 36 + (cols - 1) * 4 + 28
+    readonly property int cell: 28
+    padding: 5
+    panelWidth: cols * cell + (cols - 1) * 2 + 2 * padding
+
+    // the app menu currently open (right click); the dropdown stays open under it
+    QsMenuAnchor {
+        id: menu
+        onVisibleChanged: panel.holdOpen = visible
+    }
+    onOpenChanged: if (!open && menu.visible) menu.close()
 
     Grid {
         columns: panel.cols
-        spacing: 4
+        spacing: 2
 
         Repeater {
             model: SystemTray.items
@@ -24,14 +34,14 @@ Dropdown {
             Rectangle {
                 id: cell
                 required property SystemTrayItem modelData
-                width: 36
-                height: 36
+                width: panel.cell
+                height: panel.cell
                 color: area.containsMouse ? Theme.surface0 : "transparent"
 
                 IconImage {
                     anchors.centerIn: parent
                     source: cell.modelData.icon
-                    implicitSize: 18
+                    implicitSize: 16
                 }
 
                 MouseArea {
@@ -48,11 +58,10 @@ Dropdown {
                             panel.close();
                             item.activate();
                         } else if (item.hasMenu) {
-                            // open the menu from the bar under the chevron: one opened
-                            // inside the dropdown would close along with it
-                            panel.close();
-                            const p = panel.target.mapToItem(null, 0, 0);
-                            item.display(panel.bar, p.x, Theme.barHeight);
+                            menu.menu = item.menu;
+                            menu.anchor.item = cell;
+                            menu.anchor.rect.y = cell.height;
+                            menu.open();
                         }
                     }
                     onWheel: w => cell.modelData.scroll(w.angleDelta.y, false)

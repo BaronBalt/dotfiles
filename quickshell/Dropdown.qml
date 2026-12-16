@@ -14,6 +14,10 @@ PopupWindow {
     property bool alignRight: false
     property bool alignCenter: false
     property int panelWidth: 380
+    property int padding: 14
+    // true while something outside the dropdown belongs to it (a tray item's
+    // menu): clicking there mustn't count as clicking outside
+    property bool holdOpen: false
     default property alias content: col.data
 
     readonly property bool open: bar.openPanel === name
@@ -46,7 +50,10 @@ PopupWindow {
     // starting the grab in the same instant gets it cancelled, so wait a beat.
     property bool grabReady: false
     Timer { id: grabDelay; interval: 120; onTriggered: dd.grabReady = dd.open }
+    // grab again after a held-open spell; also a beat later, or it's cancelled
+    onHoldOpenChanged: if (!holdOpen && open) { grabReady = false; grabDelay.restart(); }
     onOpenChanged: {
+        holdOpen = false;
         grabReady = false;
         if (open) grabDelay.restart();
         else closing.restart();
@@ -54,7 +61,7 @@ PopupWindow {
 
     HyprlandFocusGrab {
         windows: [dd, dd.bar]
-        active: dd.open && dd.grabReady
+        active: dd.open && dd.grabReady && !dd.holdOpen
         onCleared: dd.close()
     }
 
@@ -65,7 +72,7 @@ PopupWindow {
         Rectangle {
             id: frame
             width: parent.width
-            implicitHeight: col.implicitHeight + 28
+            implicitHeight: col.implicitHeight + 2 * dd.padding
             height: implicitHeight
             y: dd.open ? 0 : -height
             opacity: dd.open ? 1 : 0
@@ -88,8 +95,8 @@ PopupWindow {
 
             Column {
                 id: col
-                x: 14; y: 14
-                width: parent.width - 28
+                x: dd.padding; y: dd.padding
+                width: parent.width - 2 * dd.padding
                 spacing: 12
             }
         }
