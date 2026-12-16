@@ -13,7 +13,7 @@ git config filter.homepath.required true
 rm qt5ct/qt5ct.conf qt6ct/qt6ct.conf && git checkout -- qt5ct qt6ct
 
 # configs: link whole folders into ~/.config
-for d in hypr quickshell kitty satty btop fetch gtk-3.0 gtk-4.0 qt5ct qt6ct pipewire wireplumber; do
+for d in hypr quickshell kitty satty btop fastfetch gtk-3.0 gtk-4.0 qt5ct qt6ct pipewire wireplumber; do
   ln -s ~/dotfiles/$d ~/.config/$d
 done
 
@@ -77,7 +77,7 @@ hyprsunset, headsetcontrol, nvidia-smi, pavucontrol and blueman.
 Catppuccin Mocha with the mauve accent everywhere:
 `kitty` (with `current-theme.conf`),
 `dbus-1/services/` (Thunar as the "show in folder" handler; link into `~/.local/share/dbus-1/services`), `satty` (Mocha palette, square shapes),
-`btop` (Mocha theme, square corners), `fetch` (fetch-git greeting: mauve labels in a box),
+`btop` (Mocha theme, square corners), `fastfetch` (the fish greeting: the bar's cat as a kitty image, `cat.png`, with Mocha keys),
 `zen/` (Zen browser `userChrome.css` + `user.js`; link both into the profile folder,
 `chrome/userChrome.css` and `user.js`, then restart Zen),
 GTK 3/4 CSS overrides (`gtk-3.0`, `gtk-4.0`), and Qt via `qt5ct`/`qt6ct`
