@@ -13,7 +13,7 @@ git config filter.homepath.required true
 rm qt5ct/qt5ct.conf qt6ct/qt6ct.conf && git checkout -- qt5ct qt6ct
 
 # configs: link whole folders into ~/.config
-for d in hypr quickshell kitty fuzzel swaync swayosd gtk-3.0 gtk-4.0 qt5ct qt6ct pipewire wireplumber; do
+for d in hypr quickshell kitty fuzzel swayosd gtk-3.0 gtk-4.0 qt5ct qt6ct pipewire wireplumber; do
   ln -s ~/dotfiles/$d ~/.config/$d
 done
 
@@ -51,7 +51,10 @@ It started as a port of a Waybar config and grew dropdowns for most modules:
 - **Network**: active connection (link speed, addresses, gateway, DNS), live up/down graph,
   Wi-Fi networks with password entry when there's a Wi-Fi card, Tailscale and the other devices
   in the tailnet; click an address to copy it, right click opens `nmtui`
-- **Notifications**: swaync bell with unread count; click opens the panel, right click toggles do-not-disturb
+- **Notifications**: the bar is the notification daemon (no swaync/dunst). Pop-ups top right on the
+  focused monitor, the bell's dropdown keeps the history with clear all and do-not-disturb;
+  right click the bell toggles do-not-disturb. `qs ipc call notifications toggleDnd | clearAll`.
+  swaync and dunst are masked (`systemctl --user mask swaync dunst`) so D-Bus can't start them instead
 - **Power**: lock, log out, suspend, reboot, shut down (the last three ask for a second click)
 
 Every dropdown can also be toggled from a shell on the focused monitor with `bar-panel <name>`
@@ -65,7 +68,7 @@ hyprsunset, headsetcontrol, nvidia-smi, pavucontrol and blueman.
 ## Theming
 
 Catppuccin Mocha with the mauve accent everywhere:
-`kitty` (with `current-theme.conf`), `fuzzel`, `swaync` (styled and placed like the bar dropdowns) and `swayosd` styles,
+`kitty` (with `current-theme.conf`), `fuzzel` and `swayosd` styles,
 GTK 3/4 CSS overrides (`gtk-3.0`, `gtk-4.0`), and Qt via `qt5ct`/`qt6ct`
 (Fusion + a Mocha colour scheme; set `QT_QPA_PLATFORMTHEME=qt6ct`, which covers Qt5 too).
 

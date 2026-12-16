@@ -22,7 +22,7 @@ PanelWindow {
     // it, so the dropdown (a popup of this window) can be driven by keys; keys
     // arrive here and are passed to whichever dropdown is open.
     WlrLayershell.keyboardFocus: openPanel !== "" ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
-    readonly property var panels: [sysPanel, calendarPanel, mediaPanel, nightPanel, btPanel, soundPanel, powerPanel, netPanel, trayPanel]
+    readonly property var panels: [sysPanel, calendarPanel, mediaPanel, nightPanel, btPanel, soundPanel, powerPanel, netPanel, trayPanel, notifPanel]
 
     Item {
         id: keyRouter
@@ -63,6 +63,14 @@ PanelWindow {
         target: tray
         bar: bar
     }
+
+    NotificationPanel {
+        id: notifPanel
+        target: bell
+        bar: bar
+    }
+
+    NotifPopups { bar: bar }
 
     PowerPanel {
         id: powerPanel
@@ -153,7 +161,14 @@ PanelWindow {
                 else if (m.button === Qt.RightButton) Quickshell.execDetached(["pavucontrol"]);
             }
         }
-        Notifications {}
+        Notifications {
+            id: bell
+            onClicked: m => {
+                if (m.button === Qt.LeftButton) notifPanel.toggle();
+                else if (m.button === Qt.RightButton) Notifs.toggleDnd();
+                else Notifs.clearAll();
+            }
+        }
         Module {
             id: power
             text: "⏻"
