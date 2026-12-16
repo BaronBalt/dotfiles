@@ -61,8 +61,13 @@ BarText {
         }
     }
 
+    // mauve on hover, like the other bar buttons (Module.qml)
+    color: area.containsMouse ? Theme.mauve : Theme.text
+
     MouseArea {
+        id: area
         anchors.fill: parent
+        hoverEnabled: true
         cursorShape: Qt.PointingHandCursor
         onClicked: root.clicked()
     }
