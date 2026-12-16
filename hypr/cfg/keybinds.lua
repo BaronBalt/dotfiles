@@ -12,8 +12,9 @@ hl.config({
 
 -- ─── Applications ───
 hl.bind(mainMod .. " + Return", hl.dsp.exec_cmd("kitty"), { description = "Terminal: kitty" })
-hl.bind(mainMod .. " + Space", hl.dsp.exec_cmd("fuzzel"), { description = "App launcher: fuzzel" })
-hl.bind(mainMod .. " + Insert", hl.dsp.exec_cmd("fuzzel-calc"), { description = "Calculator" })
+-- launcher, clipboard and calculator are one Quickshell window (quickshell/Launcher.qml)
+hl.bind(mainMod .. " + Space", hl.dsp.exec_cmd("qs ipc call launcher toggle apps"), { description = "App launcher" })
+hl.bind(mainMod .. " + Insert", hl.dsp.exec_cmd("qs ipc call launcher toggle calc"), { description = "Calculator" })
 hl.bind(mainMod .. " + SHIFT + Return", hl.dsp.exec_cmd("zen-browser"), { description = "Browser: zen" })
 hl.bind(mainMod .. " + SHIFT + D", hl.dsp.exec_cmd("discord"), { description = "Discord" })
 hl.bind(mainMod .. " + SHIFT + M", hl.dsp.exec_cmd("spotify-launcher"), { description = "Music: Spotify" })
@@ -26,7 +27,7 @@ hl.bind(
 )
 hl.bind(
 	mainMod .. " + V",
-	hl.dsp.exec_cmd("cliphist list | fuzzel --dmenu | cliphist decode | wl-copy"),
+	hl.dsp.exec_cmd("qs ipc call launcher toggle clipboard"),
 	{ description = "Clipboard history" }
 )
 hl.bind(mainMod .. " + E", hl.dsp.exec_cmd("thunar"), { description = "File manager: Thunar" })
@@ -47,19 +48,20 @@ hl.bind(
 	{ description = "Discord: toggle mute" }
 )
 
--- ─── Media controls (swayosd) ───
+-- ─── Media controls ───
+-- The bar's OSD (quickshell/Osd.qml) shows any volume or mute change by itself.
 hl.bind(
 	"XF86AudioRaiseVolume",
-	hl.dsp.exec_cmd("swayosd-client --output-volume +5"),
+	hl.dsp.exec_cmd("wpctl set-volume -l 1.0 @DEFAULT_AUDIO_SINK@ 5%+"),
 	{ locked = true, repeating = true }
 )
 hl.bind(
 	"XF86AudioLowerVolume",
-	hl.dsp.exec_cmd("swayosd-client --output-volume -5"),
+	hl.dsp.exec_cmd("wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%-"),
 	{ locked = true, repeating = true }
 )
-hl.bind("XF86AudioMute", hl.dsp.exec_cmd("swayosd-client --output-volume mute-toggle"), { locked = true })
-hl.bind("XF86AudioMicMute", hl.dsp.exec_cmd("swayosd-client --input-volume mute-toggle"), { locked = true })
+hl.bind("XF86AudioMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle"), { locked = true })
+hl.bind("XF86AudioMicMute", hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"), { locked = true })
 hl.bind("XF86AudioNext", hl.dsp.exec_cmd("playerctl next"), { locked = true })
 hl.bind("XF86AudioPrev", hl.dsp.exec_cmd("playerctl previous"), { locked = true })
 hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
@@ -68,12 +70,12 @@ hl.bind("XF86AudioPause", hl.dsp.exec_cmd("playerctl play-pause"), { locked = tr
 -- ─── Brightness controls ───
 hl.bind(
 	"XF86MonBrightnessUp",
-	hl.dsp.exec_cmd("swayosd-client --brightness raise"),
+	hl.dsp.exec_cmd("qs ipc call osd brightness up"),
 	{ locked = true, repeating = true }
 )
 hl.bind(
 	"XF86MonBrightnessDown",
-	hl.dsp.exec_cmd("swayosd-client --brightness lower"),
+	hl.dsp.exec_cmd("qs ipc call osd brightness down"),
 	{ locked = true, repeating = true }
 )
 

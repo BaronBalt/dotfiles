@@ -71,6 +71,7 @@ PanelWindow {
     }
 
     NotifPopups { bar: bar }
+    OsdWindow { bar: bar }
 
     PowerPanel {
         id: powerPanel

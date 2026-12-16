@@ -13,7 +13,7 @@ git config filter.homepath.required true
 rm qt5ct/qt5ct.conf qt6ct/qt6ct.conf && git checkout -- qt5ct qt6ct
 
 # configs: link whole folders into ~/.config
-for d in hypr quickshell kitty fuzzel swayosd gtk-3.0 gtk-4.0 qt5ct qt6ct pipewire wireplumber; do
+for d in hypr quickshell kitty gtk-3.0 gtk-4.0 qt5ct qt6ct pipewire wireplumber; do
   ln -s ~/dotfiles/$d ~/.config/$d
 done
 
@@ -29,7 +29,8 @@ systemctl --user enable mic-setup.service nvibrant.service
 
 Hyprland with the Lua config: `hyprland.lua` just requires the files in `cfg/`
 (display, env, looknfeel, animation, layout, misc, input, keybinds, rules, autostart).
-Also `hyprlock.conf`, `hypridle.conf` and the Catppuccin `mocha.conf` palette.
+Also `hyprlock.conf` (styled like the bar: square panel on the 27", weather and now playing),
+`hypridle.conf` and the Catppuccin `mocha.conf` palette.
 
 [split-monitor-workspaces](https://github.com/zjeffer/split-monitor-workspaces) is a
 git submodule in `plugins/`; it gives each monitor its own 4 workspaces.
@@ -51,6 +52,11 @@ It started as a port of a Waybar config and grew dropdowns for most modules:
 - **Network**: active connection (link speed, addresses, gateway, DNS), live up/down graph,
   Wi-Fi networks with password entry when there's a Wi-Fi card, Tailscale and the other devices
   in the tailnet; click an address to copy it, right click opens `nmtui`
+- **Launcher** (Super+Space): apps by fuzzy search and how often you use them, clipboard history
+  (Super+V) and a calculator (Super+Insert) in one window; Tab switches between them. Typing a sum
+  in Apps shows the answer too. `qs ipc call launcher toggle apps|clipboard|calc`
+- **OSD**: volume, mute, mic mute and output-device changes (from anywhere) and brightness
+  (`qs ipc call osd brightness up|down`) shown under the bar; replaces swayosd
 - **Notifications**: the bar is the notification daemon (no swaync/dunst). Pop-ups top right on the
   focused monitor, the bell's dropdown keeps the history with clear all and do-not-disturb;
   right click the bell toggles do-not-disturb. `qs ipc call notifications toggleDnd | clearAll`.
@@ -68,14 +74,13 @@ hyprsunset, headsetcontrol, nvidia-smi, pavucontrol and blueman.
 ## Theming
 
 Catppuccin Mocha with the mauve accent everywhere:
-`kitty` (with `current-theme.conf`), `fuzzel` and `swayosd` styles,
+`kitty` (with `current-theme.conf`),
 GTK 3/4 CSS overrides (`gtk-3.0`, `gtk-4.0`), and Qt via `qt5ct`/`qt6ct`
 (Fusion + a Mocha colour scheme; set `QT_QPA_PLATFORMTHEME=qt6ct`, which covers Qt5 too).
 
 ## bin
 
 - `bar-panel`: toggle a bar dropdown on the focused monitor (`bar-panel power`)
-- `fuzzel-calc`: running calculator in fuzzel (`bc`); enter `y` to copy the result
 - `mic-setup`: pins an AT2020USB+ to 0 dB hardware gain and 60% capture volume at login
 
 ## pipewire / wireplumber

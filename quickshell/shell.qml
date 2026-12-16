@@ -7,4 +7,5 @@ ShellRoot {
         model: Quickshell.screens
         Bar {}
     }
+    Launcher {}
 }
