@@ -1,13 +1,13 @@
-// fastfetch, the fish greeting: the bar's cat (Waycat "A", rendered to
-// cat.png in mauve) drawn with kitty's image protocol, Catppuccin Mocha keys.
+// fastfetch, the fish greeting: a pixel-art cat (cat.png, drawn from cat.txt by
+// make-cat.py) shown with kitty's image protocol, Catppuccin Mocha keys.
 {
   "$schema": "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
   "logo": {
     "type": "kitty-direct",
     "source": "~/.config/fastfetch/cat.png",
-    "width": 30,
-    "height": 9,
-    "padding": { "top": 2, "left": 2, "right": 4 }
+    "width": 20,
+    "height": 10,
+    "padding": { "top": 1, "left": 2, "right": 4 }
   },
   "display": {
     "separator": "  ",
