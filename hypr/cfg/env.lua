@@ -1,6 +1,10 @@
 -- Environment variables and permissions.
 -- https://wiki.hypr.land/Configuring/Advanced-and-Cool/Environment-variables/
 
+-- Catppuccin Mocha mauve cursor (AUR catppuccin-cursors-mocha; has a hyprcursor
+-- version too). Takes effect at the next login; also set in gtk-3.0/settings.ini.
+hl.env("XCURSOR_THEME", "catppuccin-mocha-mauve-cursors")
+hl.env("HYPRCURSOR_THEME", "catppuccin-mocha-mauve-cursors")
 hl.env("XCURSOR_SIZE", "24")
 hl.env("HYPRCURSOR_SIZE", "24")
 
