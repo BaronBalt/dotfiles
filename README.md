@@ -75,7 +75,8 @@ hyprsunset, headsetcontrol, nvidia-smi, pavucontrol and blueman.
 ## Theming
 
 Catppuccin Mocha with the mauve accent everywhere:
-`kitty` (with `current-theme.conf`), `satty` (Mocha palette, square shapes),
+`kitty` (with `current-theme.conf`),
+`dbus-1/services/` (Thunar as the "show in folder" handler; link into `~/.local/share/dbus-1/services`), `satty` (Mocha palette, square shapes),
 `btop` (Mocha theme, square corners), `fetch` (fetch-git greeting: mauve labels in a box),
 `zen/` (Zen browser `userChrome.css` + `user.js`; link both into the profile folder,
 `chrome/userChrome.css` and `user.js`, then restart Zen),
