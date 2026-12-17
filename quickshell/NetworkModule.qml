@@ -22,7 +22,7 @@ Module {
     }
     label.color: hovered ? Theme.mauve : (wired || wifi) ? Theme.text : Theme.overlay0
     tooltip: {
-        let s = wired ? (wired.network ? wired.network.name : "Wired") + "\t" + wired.name
+        let s = wired ? (wired.network && wired.network.name !== wired.name ? wired.network.name : "Wired") + "\t" + wired.name
               : wifi ? wifi.name + "\t" + signal(wifi) + "%"
               : "Not connected";
         if (wired || wifi)
