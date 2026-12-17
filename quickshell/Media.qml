@@ -27,6 +27,10 @@ Module {
         }
     }
     readonly property bool isSpotify: player !== null && /spotify/i.test(player.identity + player.dbusName)
+    // video in a browser (Rive, YouTube...) gets a camera; Spotify and other players a note
+    readonly property bool isBrowser: player !== null
+        && /firefox|zen|chrom|brave|vivaldi|librewolf|epiphany/i.test(player.identity + player.dbusName)
+    readonly property string icon: isBrowser && !isSpotify ? "\u{f0567}" : "\u{f075a}"
     readonly property int maxLength: 37
 
     function clip(s) {
@@ -41,7 +45,7 @@ Module {
 
     visible: player !== null
     implicitWidth: visible ? label.implicitWidth + 10 : 0
-    text: player ? clip((isSpotify ? " " : "\u{f075a} ") + track(player)) : ""
+    text: player ? clip(icon + " " + track(player)) : ""
     tooltip: player ? track(player) + (player.trackAlbum ? " [" + player.trackAlbum + "]" : "") : ""
 
     // left click opens the media dropdown (Bar.qml); right play/pause, middle next
