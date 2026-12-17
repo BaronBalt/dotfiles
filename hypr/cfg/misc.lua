@@ -9,4 +9,9 @@ hl.config({
 		-- (from a TTY: hyprctl --instance 0 dispatch 'hl.dsp.exec_cmd("hyprlock")')
 		allow_session_lock_restore = true,
 	},
+	-- TEMPORARY (2026-12-16): full logs to debug the 90 s logouts after a slow login.
+	-- Log: $XDG_RUNTIME_DIR/hypr/<instance>/hyprland.log. Remove once solved.
+	debug = {
+		disable_logs = false,
+	},
 })

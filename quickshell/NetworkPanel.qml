@@ -4,8 +4,8 @@ import Quickshell.Io
 import Quickshell.Networking
 
 // Dropdown under the network icon: the active connection's details, live
-// traffic, Wi-Fi networks (only when there's a Wi-Fi card) and Tailscale with
-// the other devices in the tailnet. Click an address or device to copy its IP.
+// traffic, a speed test (scripts/speedtest.sh), Wi-Fi networks (only when
+// there's a Wi-Fi card) and Tailscale with the other devices in the tailnet. Click an address or device to copy its IP.
 Dropdown {
     id: panel
     name: "network"
@@ -49,6 +49,58 @@ Dropdown {
         failed = "";
         if (wifiDev) wifiDev.scannerEnabled = open;
     }
+
+    // ── speed test: scripts/speedtest.sh streams its progress line by line ──
+    readonly property bool testing: speedtest.running
+    property string stPhase: ""             // ping, download or upload while testing
+    property real stLive: 0                 // live Mb/s of the current phase
+    property var st: ({})                   // this run's figures so far
+    property var stLast: null               // last finished test (state file)
+    property string stError: ""
+
+    FileView {
+        id: stFile
+        path: Quickshell.statePath("speedtest.json")
+        watchChanges: true
+        onFileChanged: reload()
+        onLoaded: { try { panel.stLast = JSON.parse(text()); } catch (e) {} }
+    }
+    Process {
+        id: speedtest
+        command: [Quickshell.shellDir + "/scripts/speedtest.sh", Quickshell.statePath("speedtest.json")]
+        stdout: SplitParser {
+            onRead: line => {
+                const i = line.indexOf(" "), k = line.slice(0, i), v = line.slice(i + 1);
+                const n = v.split(" ").map(Number), s = Object.assign({}, panel.st);
+                switch (k) {
+                    case "server": s.server = v; break;
+                    case "ping": s.ping = n[0]; s.jitter = n[1]; break;
+                    case "phase": panel.stPhase = v; panel.stLive = 0; return;
+                    case "live": panel.stLive = n[1]; return;
+                    case "download": s.down = n[0]; break;
+                    case "upload": s.up = n[0]; break;
+                    case "error": panel.stError = v; return;
+                    default: return;
+                }
+                panel.st = s;
+            }
+        }
+        onExited: { panel.stPhase = ""; stFile.reload(); }
+    }
+    function runTest() {
+        if (speedtest.running) { speedtest.running = false; st = {}; return; }   // a stopped run is dropped
+        st = {};
+        stError = "";
+        stPhase = "ping";
+        speedtest.running = true;
+    }
+    // a figure for the results row: live while its phase runs, else this run's, else the last test's
+    function stValue(key, phase) {
+        if (testing && stPhase === phase) return stLive;
+        if (testing || stError !== "") return st[key];
+        return st[key] ?? (stLast ? stLast[key] : undefined);
+    }
+    function mbps(v) { return v === undefined ? "—" : v >= 100 ? Math.round(v).toString() : v.toFixed(1); }
 
     function copy(v) {
         Quickshell.execDetached(["wl-copy", v]);
@@ -98,6 +150,37 @@ Dropdown {
 
     component Divider: Rectangle { width: parent.width; height: 1; color: Theme.surface0 }
     component SectionLabel: BarText { color: Theme.subtext0; font.pixelSize: 12 }
+
+    // speed test figure: label, big number with unit, optional line below
+    component SpeedStat: Column {
+        id: stat
+        property string label
+        property string value
+        property string unit
+        property string sub
+        property color accent: Theme.text
+        property bool live: false
+        width: parent.width / 3
+        spacing: 1
+        BarText { text: stat.label; color: Theme.overlay0; font.pixelSize: 11 }
+        Row {
+            spacing: 4
+            BarText {
+                text: stat.value
+                color: stat.value === "—" ? Theme.overlay0 : stat.accent
+                opacity: stat.live ? 0.75 : 1
+                font.pixelSize: 20
+                font.weight: Font.Bold
+            }
+            BarText {
+                anchors.baseline: parent.children[0].baseline
+                text: stat.unit
+                color: Theme.overlay0
+                font.pixelSize: 11
+            }
+        }
+        BarText { text: stat.sub; color: Theme.overlay0; font.pixelSize: 11; visible: text !== "" }
+    }
 
     // label: value row; click copies the value
     component InfoRow: Item {
@@ -237,6 +320,82 @@ Dropdown {
             text: "\u{f0045} " + NetStats.size(NetStats.rxTotal) + "   \u{f005d} " + NetStats.size(NetStats.txTotal) + "  since boot"
             color: Theme.overlay0
             font.pixelSize: 11
+        }
+    }
+
+    // ── speed test ──
+    Column {
+        width: parent.width
+        spacing: 8
+
+        Divider {}
+        Item {
+            width: parent.width
+            height: 22
+            SectionLabel {
+                anchors.verticalCenter: parent.verticalCenter
+                width: parent.width - runLabel.implicitWidth - 30
+                elide: Text.ElideRight
+                readonly property var r: panel.testing ? panel.st : panel.stLast
+                text: "Speed test" + (r && r.server ? "  ·  " + r.server : "")
+                    + (!panel.testing && panel.stLast && panel.stError === "" && panel.ago(panel.stLast.time) ? "  ·  " + panel.ago(panel.stLast.time) : "")
+            }
+            Rectangle {
+                anchors.right: parent.right
+                anchors.verticalCenter: parent.verticalCenter
+                width: runLabel.implicitWidth + 20
+                height: 22
+                color: ra.containsMouse ? (panel.testing ? Theme.red : Theme.mauve) : Theme.surface0
+                BarText {
+                    id: runLabel
+                    anchors.centerIn: parent
+                    text: panel.testing ? "Stop" : panel.stLast ? "Run again" : "Run"
+                    font.pixelSize: 12
+                    color: ra.containsMouse ? Theme.mantle : Theme.text
+                }
+                MouseArea {
+                    id: ra
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: panel.runTest()
+                }
+            }
+        }
+        Row {
+            width: parent.width
+            SpeedStat {
+                label: "Ping"
+                readonly property var v: panel.stValue("ping", "")
+                value: v === undefined ? "—" : v.toFixed(0)
+                unit: "ms"
+                readonly property var j: panel.stValue("jitter", "")
+                sub: j === undefined ? "" : "jitter " + j.toFixed(1) + " ms"
+            }
+            SpeedStat {
+                label: "\u{f0045} Download"
+                value: panel.mbps(panel.stValue("down", "download"))
+                unit: "Mb/s"
+                accent: Theme.mauve
+                live: panel.testing && panel.stPhase === "download"
+            }
+            SpeedStat {
+                label: "\u{f005d} Upload"
+                value: panel.mbps(panel.stValue("up", "upload"))
+                unit: "Mb/s"
+                accent: Theme.teal
+                live: panel.testing && panel.stPhase === "upload"
+            }
+        }
+        BarText {
+            visible: panel.testing || panel.stError !== ""
+            text: panel.stError !== "" ? panel.stError
+                : panel.stPhase === "ping" ? "Measuring ping…"
+                : "Testing " + panel.stPhase + "…"
+            color: panel.stError !== "" ? Theme.red : Theme.yellow
+            font.pixelSize: 11
+            width: parent.width
+            wrapMode: Text.Wrap
         }
     }
 

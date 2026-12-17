@@ -50,6 +50,7 @@ It started as a port of a Waybar config and grew dropdowns for most modules:
 - **Bluetooth**: power, connect/disconnect, scan and pair
 - **Sound**: output/input devices with live levels, per-app volume, headset battery (headsetcontrol)
 - **Network**: active connection (link speed, addresses, gateway, DNS), live up/down graph,
+  a speed test (`scripts/speedtest.sh`, curl against Tele2's speedtest.tele2.net; last result kept),
   Wi-Fi networks with password entry when there's a Wi-Fi card, Tailscale and the other devices
   in the tailnet; click an address to copy it, right click opens `nmtui`
 - **Launcher** (Super+Space): apps by fuzzy search and how often you use them, clipboard history
