@@ -1,33 +1,51 @@
 #!/usr/bin/env python3
-# Builds quickshell/emoji.json for the launcher's Emoji mode: every emoji in
-# GitHub's gemoji shortcode list (bundled with VSCodium; MIT licensed), named by
-# its Unicode name where there is one, plus its shortcodes (a).
-# Run again to refresh: python3 scripts/make-emoji.py
-import json, os, unicodedata
+# Builds quickshell/emoji.json for the launcher's Emoji mode from Unicode's
+# emoji-test.txt: every fully-qualified emoji (no skin-tone variants) in the
+# order and groups of an emoji keyboard, with gemoji shortcodes (bundled with
+# VSCodium; MIT) as extra search words.
+#   python3 scripts/make-emoji.py [emoji-test.txt]
+# Without a path it downloads https://unicode.org/Public/emoji/latest/emoji-test.txt.
+import json, os, re, sys, urllib.request
 
-SRC = "/usr/share/vscodium/resources/app/extensions/git/resources/emojis.json"
 here = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+GEMOJI = "/usr/share/vscodium/resources/app/extensions/git/resources/emojis.json"
+URL = "https://unicode.org/Public/emoji/latest/emoji-test.txt"
 
-codes = json.load(open(SRC))            # shortcode -> emoji
-by_emoji = {}
-for code, e in codes.items():
-    by_emoji.setdefault(e, []).append(code)
+if len(sys.argv) > 1:
+    text = open(sys.argv[1], encoding="utf-8").read()
+else:
+    text = urllib.request.urlopen(URL).read().decode("utf-8")
 
-def flag_country(e):
-    return len(e) == 2 and all(0x1F1E6 <= ord(c) <= 0x1F1FF for c in e)
+# Unicode group -> launcher category (People goes in with Smileys, like on a phone)
+CATS = {
+    "Smileys & Emotion": "smileys", "People & Body": "smileys",
+    "Animals & Nature": "animals", "Food & Drink": "food", "Activities": "activities",
+    "Travel & Places": "travel", "Objects": "objects", "Symbols": "symbols", "Flags": "flags",
+}
 
-out = []
-for e, aliases in by_emoji.items():
-    base = e.replace("️", "")
-    if flag_country(e):
-        name = "flag: " + aliases[0].replace("_", " ").title()
-    elif len(base) == 1:
-        name = unicodedata.name(base, aliases[0].replace("_", " ")).lower()
-    else:
-        name = aliases[0].replace("_", " ")
-    out.append({"e": e, "n": name, "a": aliases})
+codes = {}  # emoji without FE0F -> [shortcodes]
+if os.path.exists(GEMOJI):
+    for code, e in json.load(open(GEMOJI)).items():
+        codes.setdefault(e.replace("️", ""), []).append(code)
 
-# Unicode order (roughly the emoji keyboard order); flags last
-out.sort(key=lambda x: (flag_country(x["e"]), [ord(c) for c in x["e"]]))
+TONES = set(range(0x1F3FB, 0x1F400))
+out, group = [], None
+for line in text.splitlines():
+    if line.startswith("# group:"):
+        group = CATS.get(line.split(":", 1)[1].strip())
+        continue
+    m = re.match(r"^([0-9A-F ]+?)\s*; fully-qualified\s*# (\S+) E[\d.]+ (.+)$", line)
+    if not m or not group:
+        continue
+    cps = [int(c, 16) for c in m.group(1).split()]
+    if TONES & set(cps):
+        continue
+    e = "".join(map(chr, cps))
+    x = {"e": e, "n": m.group(3), "c": group}
+    a = codes.get(e.replace("️", ""))
+    if a:
+        x["a"] = a
+    out.append(x)
+
 json.dump(out, open(os.path.join(here, "emoji.json"), "w"), ensure_ascii=False, separators=(",", ":"))
 print(len(out), "emoji")

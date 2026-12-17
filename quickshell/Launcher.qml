@@ -12,7 +12,8 @@ import Quickshell.Widgets
 // mode, Shift+Delete removes a clipboard entry, Ctrl+Shift+Delete twice clears
 // the whole history, Esc closes.
 // In Apps, typing a sum (e.g. 12*7 or =sqrt(2)) shows the answer on top.
-// In Emoji, Enter copies the emoji; the ones you use most come first.
+// In Emoji, a grid by category like a phone's emoji keyboard: arrows move, Enter
+// copies, the category icons jump; the ones you use most are under Frequently used.
 PanelWindow {
     id: win
 
@@ -29,6 +30,7 @@ PanelWindow {
         wipeArmed = false;
         input.text = "";
         sel = 0;
+        esel = 0;
         if (mode === "clipboard") clipLoad.running = true;
         open = true;
         input.forceActiveFocus();
@@ -166,24 +168,34 @@ PanelWindow {
     }
 
     // ── emoji (emoji.json, made by scripts/make-emoji.py) ──
-    property var emoji: []            // [{ e, n: name, a: shortcodes, k: shortcodes as words }]
+    property var emoji: []            // [{ e, n: name, c: category, a: shortcodes, k: shortcodes as words }]
     FileView {
         path: Quickshell.shellDir + "/emoji.json"
         onLoaded: {
             try {
-                win.emoji = JSON.parse(text()).map(x => Object.assign(x, { k: x.a.join(" ").replace(/_/g, " ") }));
+                win.emoji = JSON.parse(text()).map(x => Object.assign(x, { k: (x.a || []).join(" ").replace(/_/g, " ") }));
             } catch (e) {}
         }
     }
+    readonly property var emojiCats: [
+        { c: "recent", t: "Frequently used", g: "\u{f0150}" },
+        { c: "smileys", t: "Smileys & people", g: "\u{f01f5}" },
+        { c: "animals", t: "Animals & nature", g: "\u{f03e9}" },
+        { c: "food", t: "Food & drink", g: "\u{f025a}" },
+        { c: "activities", t: "Activities", g: "\u{f0806}" },
+        { c: "travel", t: "Travel & places", g: "\u{f010b}" },
+        { c: "objects", t: "Objects", g: "\u{f0336}" },
+        { c: "symbols", t: "Symbols", g: "\u{f02d5}" },
+        { c: "flags", t: "Flags", g: "\u{f023b}" }
+    ]
+    readonly property int emojiCols: 12
+    property int esel: 0              // index into emojiItems
+
     function emojiResults(q) {
         const n = x => store.emojiUse[x.e] || 0;
-        if (q === "") {
-            const used = emoji.filter(x => n(x) > 0).sort((a, b) => n(b) - n(a)).slice(0, 12);
-            return used.concat(emoji.filter(x => n(x) === 0));
-        }
         const out = [];
         for (const x of emoji) {
-            // whole name first, then the start of a word, then anywhere in the shortcodes
+            // whole name first, then the start of a word, then anywhere in name or shortcodes
             const name = x.n.toLowerCase();
             const s = name === q ? 4 : name.startsWith(q) ? 3
                 : (" " + name).includes(" " + q) || (" " + x.k).includes(" " + q) ? 2
@@ -192,7 +204,74 @@ PanelWindow {
         }
         return out.sort((a, b) => b.s - a.s).map(o => o.x);
     }
+    // [{ c, t, items }]: the categories, or one section of search results
+    readonly property var emojiSections: {
+        if (!open || mode !== "emoji") return [];
+        const q = input.text.trim().toLowerCase().replace(/:/g, "");
+        if (q !== "") {
+            const r = emojiResults(q);
+            return r.length ? [{ c: "results", t: r.length + (r.length === 1 ? " match" : " matches"), items: r }] : [];
+        }
+        const n = x => store.emojiUse[x.e] || 0;
+        const out = [];
+        for (const cat of emojiCats) {
+            const items = cat.c === "recent"
+                ? emoji.filter(x => n(x) > 0).sort((a, b) => n(b) - n(a)).slice(0, 2 * emojiCols)
+                : emoji.filter(x => x.c === cat.c);
+            if (items.length) out.push({ c: cat.c, t: cat.t, items: items });
+        }
+        return out;
+    }
+    readonly property var emojiItems: [].concat(...emojiSections.map(s => s.items))
+    // the grid's lines: a header per section, then rows of emojiCols: { h, c } or { start, end, c }
+    readonly property var emojiLines: {
+        const out = [];
+        let i = 0;
+        for (const sec of emojiSections) {
+            out.push({ h: sec.t, c: sec.c });
+            for (let k = 0; k < sec.items.length; k += emojiCols)
+                out.push({ start: i + k, end: i + Math.min(k + emojiCols, sec.items.length), c: sec.c });
+            i += sec.items.length;
+        }
+        return out;
+    }
+    onEmojiItemsChanged: esel = Math.min(esel, Math.max(0, emojiItems.length - 1))
+
+    function emojiLineOf(i) {
+        return emojiLines.findIndex(l => l.h === undefined && i >= l.start && i < l.end);
+    }
+    // dx moves along, dy moves by lines (keeping the column, skipping headers)
+    function emojiMove(dx, dy) {
+        const n = emojiItems.length;
+        if (n === 0) return;
+        let i = esel;
+        if (dx) i = Math.max(0, Math.min(n - 1, i + dx));
+        if (dy) {
+            let L = emojiLineOf(i);
+            const col = i - emojiLines[L].start;
+            for (let k = 0; k < Math.abs(dy); k++) {
+                let M = L + Math.sign(dy);
+                while (M >= 0 && M < emojiLines.length && emojiLines[M].h !== undefined) M += Math.sign(dy);
+                if (M < 0 || M >= emojiLines.length) break;
+                L = M;
+            }
+            i = Math.min(emojiLines[L].start + col, emojiLines[L].end - 1);
+        }
+        esel = i;
+        let L = emojiLineOf(i);
+        // show the section header too when on a section's first line
+        if (L > 0 && emojiLines[L - 1].h !== undefined) L--;
+        egrid.positionViewAtIndex(emojiLineOf(i), ListView.Contain);
+        if (L !== emojiLineOf(i) && egrid.indexAt(10, egrid.contentY + 1) >= L) egrid.positionViewAtIndex(L, ListView.Beginning);
+    }
+    function emojiJump(c) {
+        const L = emojiLines.findIndex(l => l.h !== undefined && l.c === c);
+        if (L < 0) return;
+        egrid.positionViewAtIndex(L, ListView.Beginning);
+        esel = emojiLines[L + 1].start;
+    }
     function pickEmoji(x) {
+        if (!x) return;
         const u = Object.assign({}, store.emojiUse);
         u[x.e] = (u[x.e] || 0) + 1;
         store.emojiUse = u;
@@ -215,12 +294,7 @@ PanelWindow {
             } }];
             return out.concat(history.map(h => ({ glyph: "\u{f0e0d}", title: h.result, sub: h.expr, run: () => win.copy(h.result) })));
         }
-        if (mode === "emoji") {
-            return emojiResults(q).slice(0, 80).map(x => ({
-                glyph: x.e, emoji: true, title: x.n, sub: x.a.map(a => ":" + a + ":").join("  "),
-                run: () => win.pickEmoji(x)
-            }));
-        }
+        if (mode === "emoji") return [];   // the emoji grid has its own model
         if (mode === "clipboard") {
             const cs = q === "" ? clips : clips.filter(c => c.text.toLowerCase().includes(q));
             return cs.slice(0, 200).map(c => ({
@@ -344,12 +418,13 @@ PanelWindow {
                     font.family: Theme.font
                     font.pixelSize: 14
                     clip: true
-                    onTextChanged: win.sel = 0
+                    onTextChanged: { win.sel = 0; win.esel = 0; egrid.positionViewAtBeginning(); }
 
                     BarText {
                         visible: input.text === ""
                         text: win.mode === "apps" ? "Search apps, or type a sum"
                             : win.mode === "clipboard" ? "Search clipboard history"
+                            : win.mode === "emoji" ? "Search emoji, e.g. heart or :tada:"
                             : win.history.length ? "Sum, or start with + - * / to use the last answer" : "Type a sum, e.g. 12*7 or sqrt(2)"
                         color: Theme.overlay0
                         font.pixelSize: 14
@@ -357,6 +432,18 @@ PanelWindow {
 
                     Keys.onPressed: e => {
                         const ctrl = e.modifiers & Qt.ControlModifier;
+                        if (win.mode === "emoji") {
+                            let done = true;
+                            if (e.key === Qt.Key_Left) win.emojiMove(-1, 0);
+                            else if (e.key === Qt.Key_Right) win.emojiMove(1, 0);
+                            else if (e.key === Qt.Key_Up || (ctrl && e.key === Qt.Key_K)) win.emojiMove(0, -1);
+                            else if (e.key === Qt.Key_Down || (ctrl && e.key === Qt.Key_J)) win.emojiMove(0, 1);
+                            else if (e.key === Qt.Key_PageUp) win.emojiMove(0, -5);
+                            else if (e.key === Qt.Key_PageDown) win.emojiMove(0, 5);
+                            else if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter) win.pickEmoji(win.emojiItems[win.esel]);
+                            else done = false;
+                            if (done) { e.accepted = true; return; }
+                        }
                         if (e.key === Qt.Key_Escape) win.close();
                         else if (e.key === Qt.Key_Down || (ctrl && e.key === Qt.Key_J)) win.move(1);
                         else if (e.key === Qt.Key_Up || (ctrl && e.key === Qt.Key_K)) win.move(-1);
@@ -374,8 +461,9 @@ PanelWindow {
             }
 
             BarText {
-                visible: win.rows.length === 0
-                text: win.mode === "calc" ? (input.text === "" ? "" : "Not a sum I can work out")
+                visible: win.mode === "emoji" ? win.emojiItems.length === 0 : win.rows.length === 0
+                text: win.mode === "emoji" ? (win.emoji.length ? "No emoji match" : "emoji.json is missing: run scripts/make-emoji.py")
+                    : win.mode === "calc" ? (input.text === "" ? "" : "Not a sum I can work out")
                     : win.mode === "clipboard" ? (win.clips.length ? "Nothing matches" : "Clipboard history is empty")
                     : "No apps match"
                 color: Theme.overlay0
@@ -453,12 +541,156 @@ PanelWindow {
                 }
             }
 
+            // ── emoji grid ──
+            // category bar
+            Row {
+                visible: win.mode === "emoji" && input.text === ""
+                width: parent.width
+                id: catBar
+                readonly property var cats: win.emojiCats.filter(c => win.emojiSections.some(s => s.c === c.c))
+                // the section at the top of the grid; at the very bottom, the last one
+                readonly property string current: {
+                    const lines = win.emojiLines, rowH = egrid.width / win.emojiCols;
+                    const atEnd = egrid.contentY + egrid.height >= egrid.contentHeight - 2;
+                    if (atEnd && lines.length) return lines[lines.length - 1].c;
+                    let y = 0, c = "";
+                    for (const l of lines) {
+                        if (y > egrid.contentY - egrid.originY + 4) break;
+                        c = l.c;
+                        y += l.h !== undefined ? 28 : rowH;
+                    }
+                    return c;
+                }
+                Repeater {
+                    model: catBar.cats
+                    Rectangle {
+                        required property var modelData
+                        readonly property bool active: catBar.current === modelData.c
+                        width: catBar.width / catBar.cats.length
+                        height: 30
+                        color: ca.containsMouse ? Theme.surface0 : "transparent"
+                        BarText {
+                            anchors.centerIn: parent
+                            text: parent.modelData.g
+                            font.pixelSize: 17
+                            color: parent.active ? Theme.mauve : ca.containsMouse ? Theme.text : Theme.overlay0
+                        }
+                        Rectangle {
+                            anchors.bottom: parent.bottom
+                            anchors.horizontalCenter: parent.horizontalCenter
+                            width: 18
+                            height: 2
+                            visible: parent.active
+                            color: Theme.mauve
+                        }
+                        MouseArea {
+                            id: ca
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: win.emojiJump(parent.modelData.c)
+                        }
+                    }
+                }
+            }
+
+            ListView {
+                id: egrid
+                visible: win.mode === "emoji" && win.emojiItems.length > 0
+                width: parent.width
+                height: 330
+                clip: true
+                model: win.emojiLines
+                boundsBehavior: Flickable.StopAtBounds
+                // load lines well ahead so scrolling and category jumps don't stutter
+                cacheBuffer: 600
+
+                delegate: Item {
+                    id: line
+                    required property var modelData
+                    width: egrid.width
+                    height: modelData.h !== undefined ? 28 : egrid.width / win.emojiCols
+
+                    BarText {
+                        visible: line.modelData.h !== undefined
+                        x: 4
+                        anchors.bottom: parent.bottom
+                        anchors.bottomMargin: 5
+                        text: line.modelData.h || ""
+                        font.pixelSize: 11
+                        font.weight: Font.Bold
+                        color: Theme.overlay0
+                    }
+                    Row {
+                        visible: line.modelData.h === undefined
+                        Repeater {
+                            model: line.modelData.h === undefined ? line.modelData.end - line.modelData.start : 0
+                            Rectangle {
+                                id: cell
+                                required property int index
+                                readonly property int i: line.modelData.start + index
+                                readonly property bool current: i === win.esel
+                                width: line.height
+                                height: line.height
+                                color: current ? Theme.surface0 : "transparent"
+                                border.width: current ? 1 : 0
+                                border.color: Theme.mauve
+                                Text {
+                                    anchors.centerIn: parent
+                                    text: win.emojiItems[cell.i] ? win.emojiItems[cell.i].e : ""
+                                    font.family: "Noto Color Emoji"
+                                    font.pixelSize: 26
+                                }
+                                MouseArea {
+                                    anchors.fill: parent
+                                    hoverEnabled: true
+                                    cursorShape: Qt.PointingHandCursor
+                                    onEntered: win.esel = cell.i
+                                    onClicked: win.pickEmoji(win.emojiItems[cell.i])
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+
+            // what's selected: name and shortcodes
+            Row {
+                visible: win.mode === "emoji" && win.emojiItems.length > 0
+                width: parent.width
+                height: 30
+                spacing: 10
+                readonly property var cur: win.emojiItems[win.esel]
+                id: einfo
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: einfo.cur ? einfo.cur.e : ""
+                    font.family: "Noto Color Emoji"
+                    font.pixelSize: 22
+                }
+                BarText {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: einfo.cur ? einfo.cur.n : ""
+                    font.pixelSize: 13
+                    font.weight: Font.Bold
+                    color: Theme.text
+                }
+                BarText {
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: Math.max(0, einfo.width - x)
+                    elide: Text.ElideRight
+                    text: einfo.cur && einfo.cur.a ? einfo.cur.a.map(a => ":" + a + ":").join("  ") : ""
+                    font.pixelSize: 11
+                    color: Theme.overlay0
+                }
+            }
+
             BarText {
                 width: parent.width
                 horizontalAlignment: Text.AlignRight
                 text: win.mode === "clipboard" ? "Enter copy  ·  Shift+Del remove  ·  Ctrl+Shift+Del clear all  ·  Esc close"
                     : win.mode === "calc" ? "Enter copy  ·  Tab switch  ·  Esc close"
-                    : win.mode === "emoji" ? "Enter copy  ·  Tab switch  ·  Esc close"
+                    : win.mode === "emoji" ? "Arrows move  ·  Enter copy  ·  Tab switch  ·  Esc close"
                     : "Enter open  ·  Tab switch  ·  Esc close"
                 color: Theme.overlay0
                 font.pixelSize: 10
