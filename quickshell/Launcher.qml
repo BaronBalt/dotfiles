@@ -13,7 +13,7 @@ import Quickshell.Widgets
 // the whole history, Esc closes.
 // In Apps, typing a sum (e.g. 12*7 or =sqrt(2)) shows the answer on top.
 // In Emoji, a grid by category like a phone's emoji keyboard: arrows move, Enter
-// copies, the category icons jump; the ones you use most are under Frequently used.
+// copies, the category icons jump; Recent, on the left, has your last picks.
 PanelWindow {
     id: win
 
@@ -70,12 +70,15 @@ PanelWindow {
     // ── apps ──
     FileView {
         path: Quickshell.statePath("launcher.json")
+        watchChanges: true
+        onFileChanged: reload()
         onLoadFailed: err => { if (err === FileViewError.FileNotFound) writeAdapter(); }
         onAdapterUpdated: writeAdapter()
         JsonAdapter {
             id: store
             property var launches: ({})    // desktop id -> times launched
-            property var emojiUse: ({})    // emoji -> times picked
+            property var emojiUse: ({})    // emoji -> times picked (ranks search results)
+            property var emojiRecent: []   // last picked emoji, newest first
         }
     }
 
@@ -178,7 +181,7 @@ PanelWindow {
         }
     }
     readonly property var emojiCats: [
-        { c: "recent", t: "Frequently used", g: "\u{f0150}" },
+        { c: "recent", t: "Recent", g: "\u{f0150}" },
         { c: "smileys", t: "Smileys & people", g: "\u{f01f5}" },
         { c: "animals", t: "Animals & nature", g: "\u{f03e9}" },
         { c: "food", t: "Food & drink", g: "\u{f025a}" },
@@ -212,12 +215,17 @@ PanelWindow {
             const r = emojiResults(q);
             return r.length ? [{ c: "results", t: r.length + (r.length === 1 ? " match" : " matches"), items: r }] : [];
         }
-        const n = x => store.emojiUse[x.e] || 0;
+        const byE = {};
+        for (const x of emoji) byE[x.e] = x;
         const out = [];
         for (const cat of emojiCats) {
-            const items = cat.c === "recent"
-                ? emoji.filter(x => n(x) > 0).sort((a, b) => n(b) - n(a)).slice(0, 2 * emojiCols)
-                : emoji.filter(x => x.c === cat.c);
+            if (cat.c === "recent") {
+                // always there, so the tab stays put; says what it's for while empty
+                const items = store.emojiRecent.map(e => byE[e]).filter(x => x);
+                out.push({ c: cat.c, t: items.length ? cat.t : "Recent  ·  emoji you copy show up here", items: items });
+                continue;
+            }
+            const items = emoji.filter(x => x.c === cat.c);
             if (items.length) out.push({ c: cat.c, t: cat.t, items: items });
         }
         return out;
@@ -268,13 +276,15 @@ PanelWindow {
         const L = emojiLines.findIndex(l => l.h !== undefined && l.c === c);
         if (L < 0) return;
         egrid.positionViewAtIndex(L, ListView.Beginning);
-        esel = emojiLines[L + 1].start;
+        const next = emojiLines[L + 1];
+        if (next && next.h === undefined) esel = next.start;
     }
     function pickEmoji(x) {
         if (!x) return;
         const u = Object.assign({}, store.emojiUse);
         u[x.e] = (u[x.e] || 0) + 1;
         store.emojiUse = u;
+        store.emojiRecent = [x.e].concat(store.emojiRecent.filter(e => e !== x.e)).slice(0, 3 * emojiCols);
         copy(x.e);
         close();
     }

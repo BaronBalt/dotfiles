@@ -60,7 +60,7 @@ It started as a port of a Waybar config and grew dropdowns for most modules:
   `mullvad status -j listen`; `scripts/mullvad-info.py` reads the settings (never the account number)
 - **Launcher** (Super+Space): apps by fuzzy search and how often you use them, clipboard history
   (Super+V; Clear all wipes it, after a second click), a calculator (Super+Insert) and an emoji
-  picker (Super+I; a grid by category like a phone's emoji keyboard, with Frequently used on top;
+  picker (Super+I; a grid by category like a phone's emoji keyboard, with a Recent tab first;
   arrows move, Enter or click copies) in one window; Tab switches between
   them. Typing a sum in Apps shows the answer too. `qs ipc call launcher toggle apps|clipboard|calc|emoji`.
   The emoji list, `emoji.json`, is made by `scripts/make-emoji.py` from Unicode's emoji-test.txt
