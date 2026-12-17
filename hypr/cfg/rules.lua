@@ -60,7 +60,7 @@ hl.window_rule({
 -- fully transparent space around them unblurred.
 hl.layer_rule({
 	name = "quickshell-glass",
-	match = { namespace = "^quickshell-(bar|launcher|notifications|osd)$" },
+	match = { namespace = "^quickshell-(bar|launcher|notifications|osd|switcher)$" },
 
 	blur = true,
 	blur_popups = true,

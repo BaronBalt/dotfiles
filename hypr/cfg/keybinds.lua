@@ -225,7 +225,30 @@ for i = 1, smw.get_amount_of_workspaces() do
 	hl.bind(mainMod .. " + SHIFT +" .. n, smw.move_to_workspace_silent(n))
 end
 
-hl.bind(mainMod .. " + Tab", hl.dsp.focus({ workspace = "previous" }), { description = "Previous workspace" })
+-- window switcher with live previews (quickshell/Switcher.qml): hold Super, tap Tab,
+-- let go to switch. A release bind for Super is cancelled by the Tab press, so a
+-- timer watches Super instead and tells the switcher when it's let go.
+local superWatch = nil
+local function watchSuper()
+	if superWatch then
+		superWatch:set_enabled(true)
+		return
+	end
+	superWatch = hl.timer(function()
+		if not (hl.is_key_down("Super_L") or hl.is_key_down("Super_R")) then
+			superWatch:set_enabled(false)
+			hl.exec_cmd("qs ipc call switcher release")
+		end
+	end, { timeout = 25, type = "repeat" })
+end
+local function switcher(cmd)
+	return function()
+		hl.exec_cmd("qs ipc call switcher " .. cmd)
+		watchSuper()
+	end
+end
+hl.bind(mainMod .. " + Tab", switcher("next"), { description = "Window switcher" })
+hl.bind(mainMod .. " + SHIFT + Tab", switcher("prev"), { description = "Window switcher (back)" })
 
 -- Mod+scroll walks workspaces; CTRL drags the focused window along.
 hl.bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "r+1" }))

@@ -22,7 +22,7 @@ BarText {
     leftPadding: 5
     rightPadding: 8
     height: Theme.barHeight
-    text: frames[frame]
+    text: frames[frame % frames.length]   // frame can be past the end for a moment when frames switch
 
     FileView {
         id: stat
