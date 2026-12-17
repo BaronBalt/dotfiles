@@ -13,7 +13,7 @@ git config filter.homepath.required true
 rm qt5ct/qt5ct.conf qt6ct/qt6ct.conf && git checkout -- qt5ct qt6ct
 
 # configs: link whole folders into ~/.config
-for d in hypr quickshell kitty satty btop fastfetch gtk-3.0 gtk-4.0 qt5ct qt6ct Kvantum pipewire wireplumber; do
+for d in hypr quickshell kitty fish nvim satty btop fastfetch gtk-3.0 gtk-4.0 qt5ct qt6ct Kvantum pipewire wireplumber; do
   ln -s ~/dotfiles/$d ~/.config/$d
 done
 
@@ -90,6 +90,9 @@ hyprsunset, headsetcontrol, nvidia-smi, pavucontrol and blueman.
 
 Catppuccin Mocha with the mauve accent everywhere:
 `kitty` (with `current-theme.conf`; square tabs on top in the bar's style, mauve for the active one),
+`fish` (CachyOS's fish config plus the fastfetch greeting; `conf.d/` has the Catppuccin syntax colours and the
+Pure prompt's colours; `fish_variables` stays out of the repo), `nvim` (LazyVim, Catppuccin Mocha with a
+see-through background: `lua/plugins/colorscheme.lua`; plugins install themselves on first start),
 `dbus-1/services/` (Thunar as the "show in folder" handler; link into `~/.local/share/dbus-1/services`), `satty` (Mocha palette, square shapes),
 `btop` (Mocha theme, square corners), `fastfetch` (the fish greeting, `greeting.fish`: the bar's cat running beside the info, a GIF kitty plays itself; add `source ~/.config/fastfetch/greeting.fish` to `config.fish`. `make-cat.py` renders the frames from the Waycat font),
 `zen/` (Zen browser `userChrome.css` + `user.js`; link both into the profile folder,
