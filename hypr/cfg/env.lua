@@ -5,6 +5,9 @@
 -- version too). Takes effect at the next login; also set in gtk-3.0/settings.ini.
 hl.env("XCURSOR_THEME", "catppuccin-mocha-mauve-cursors")
 hl.env("HYPRCURSOR_THEME", "catppuccin-mocha-mauve-cursors")
+-- Qt apps read qt5ct/qt6ct (the qt6ct plugin answers to "qt5ct" too), which
+-- use the Kvantum style with Catppuccin Mocha mauve (~/dotfiles/Kvantum)
+hl.env("QT_QPA_PLATFORMTHEME", "qt5ct")
 hl.env("XCURSOR_SIZE", "24")
 hl.env("HYPRCURSOR_SIZE", "24")
 
