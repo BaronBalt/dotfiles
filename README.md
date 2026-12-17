@@ -44,7 +44,8 @@ It started as a port of a Waybar config and grew dropdowns for most modules:
 - **Workspaces**: per-monitor dots (for split-monitor-workspaces); click or scroll to switch
 - **cpucat**: an animated cat that runs faster under CPU load and sleeps when idle; click for CPU/GPU/memory/disk stats with graphs
 - **Clock**: click for a calendar with ISO week numbers and the weather (wttr.in)
-- **Media**: now playing from any MPRIS player; click for cover art, seeking and controls
+- **Media**: now playing from any MPRIS player; click for cover art, seeking and controls. Titles are tidied
+  by the rules in `quickshell/titles.js` (e.g. "Rive | Watch | The Goonies" shows as "The Goonies")
 - **Tray**: a chevron that opens a Windows-style grid of tray icons; right click an icon for its menu
 - **Night light**: hyprsunset temperature, brightness, presets and an on/off schedule
 - **Bluetooth**: power, connect/disconnect, scan and pair

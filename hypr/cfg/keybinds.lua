@@ -17,7 +17,7 @@ hl.bind(mainMod .. " + Space", hl.dsp.exec_cmd("qs ipc call launcher toggle apps
 hl.bind(mainMod .. " + Insert", hl.dsp.exec_cmd("qs ipc call launcher toggle calc"), { description = "Calculator" })
 hl.bind(mainMod .. " + I", hl.dsp.exec_cmd("qs ipc call launcher toggle emoji"), { description = "Emoji picker" })
 hl.bind(mainMod .. " + SHIFT + Return", hl.dsp.exec_cmd("zen-browser"), { description = "Browser: zen" })
-hl.bind(mainMod .. " + SHIFT + D", hl.dsp.exec_cmd("discord"), { description = "Discord" })
+hl.bind(mainMod .. " + SHIFT + D", hl.dsp.exec_cmd("vesktop"), { description = "Discord: vesktop" })
 hl.bind(mainMod .. " + SHIFT + M", hl.dsp.exec_cmd("spotify-launcher"), { description = "Music: Spotify" })
 hl.bind(mainMod .. " + SHIFT + P", hl.dsp.exec_cmd("bitwarden-desktop"), { description = "Passwords: Bitwarden" })
 hl.bind(mainMod .. " + ALT + L", hl.dsp.exec_cmd("hyprlock"), { description = "Lock screen: hyprlock" })
@@ -69,11 +69,7 @@ hl.bind("XF86AudioPlay", hl.dsp.exec_cmd("playerctl play-pause"), { locked = tru
 hl.bind("XF86AudioPause", hl.dsp.exec_cmd("playerctl play-pause"), { locked = true })
 
 -- ─── Brightness controls ───
-hl.bind(
-	"XF86MonBrightnessUp",
-	hl.dsp.exec_cmd("qs ipc call osd brightness up"),
-	{ locked = true, repeating = true }
-)
+hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("qs ipc call osd brightness up"), { locked = true, repeating = true })
 hl.bind(
 	"XF86MonBrightnessDown",
 	hl.dsp.exec_cmd("qs ipc call osd brightness down"),

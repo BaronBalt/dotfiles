@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Services.Mpris
+import "titles.js" as Titles
 
 // Dropdown under the now-playing module: cover art, track info, seekable
 // progress, transport controls, shuffle/repeat, player volume. Shows the
@@ -80,7 +81,7 @@ Dropdown {
 
             BarText {
                 width: parent.width
-                text: panel.player ? (panel.player.trackTitle || "Unknown title") : ""
+                text: panel.player ? (Titles.clean(panel.player.trackTitle) || "Unknown title") : ""
                 font.pixelSize: 15
                 font.weight: Font.Bold
                 wrapMode: Text.Wrap

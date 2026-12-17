@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Services.Mpris
+import "titles.js" as Titles
 
 // Now playing from any MPRIS player, truncated to 37 chars like waybar's max-length.
 // Shows the player that most recently started playing, even after it's paused.
@@ -31,9 +32,11 @@ Module {
     function clip(s) {
         return s.length > maxLength ? s.slice(0, maxLength - 1) + "…" : s;
     }
-    // "Artist - Title", or just the title when there's no artist (most browser media)
+    // "Artist - Title", or just the title when there's no artist (most browser media);
+    // titles are tidied by the rules in titles.js
     function track(p) {
-        return p.trackArtist ? p.trackArtist + " - " + p.trackTitle : p.trackTitle;
+        const t = Titles.clean(p.trackTitle);
+        return p.trackArtist ? p.trackArtist + " - " + t : t;
     }
 
     visible: player !== null
