@@ -19,6 +19,10 @@ Singleton {
 
     property var info: null              // mullvad-info.py snapshot
     readonly property bool loggedIn: info ? info.loggedIn : true
+    // the account ran out: connecting would fail (and Mullvad may block traffic)
+    readonly property bool expired: info !== null && info.loggedIn && info.expiry !== ""
+        && Date.parse(info.expiry.replace(" ", "T").replace(" ", "")) < Date.now()
+    readonly property bool canConnect: loggedIn && !expired
     readonly property bool busy: state === "connecting" || state === "disconnecting"
     readonly property bool up: state === "connected"
 
@@ -78,7 +82,7 @@ Singleton {
         }
     }
 
-    function connect() { if (loggedIn) run(["connect"]); }
+    function connect() { if (canConnect) run(["connect"]); }
     function disconnect() { run(["disconnect"]); }
     function toggle() { up || busy || state === "error" ? disconnect() : connect(); }
     function setLocation(country, city) { run(["relay", "set", "location", country].concat(city ? [city] : [])); }
@@ -86,6 +90,8 @@ Singleton {
     function setAutoConnect(on) { run(["auto-connect", "set", on ? "on" : "off"]); }
     function setLan(on) { run(["lan", "set", on ? "allow" : "block"]); }
     function openApp() { Quickshell.execDetached(["mullvad-vpn"]); }
+    // account page on mullvad.net: log in there to add time (pay)
+    function openAccountSite() { Quickshell.execDetached(["xdg-open", "https://mullvad.net/en/account"]); }
 
     Component.onCompleted: refresh()
 }

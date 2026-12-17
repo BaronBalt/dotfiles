@@ -130,6 +130,15 @@ Dropdown {
             color: Theme.peach
             font.pixelSize: 11
         }
+        BarText {
+            visible: Mullvad.expired && Mullvad.state !== "error"
+            width: parent.width
+            wrapMode: Text.Wrap
+            text: "Your Mullvad account ran out on " + (panel.info ? panel.info.expiry.split(" ")[0] : "")
+                + ". Add time on mullvad.net to connect again."
+            color: Theme.peach
+            font.pixelSize: 11
+        }
     }
 
     // ── main button ──
@@ -138,13 +147,14 @@ Dropdown {
         height: 30
         // connect when off and logged in; otherwise disconnect / cancel; logged out: open the app
         readonly property string action: Mullvad.up || Mullvad.busy || Mullvad.state === "error" ? "disconnect"
-            : Mullvad.loggedIn ? "connect" : "app"
+            : Mullvad.expired ? "pay" : Mullvad.loggedIn ? "connect" : "app"
         color: action === "connect" ? (ba.containsMouse ? Theme.lavender : Theme.mauve)
             : ba.containsMouse ? (action === "disconnect" ? Theme.red : Theme.mauve) : Theme.surface0
         BarText {
             anchors.centerIn: parent
             text: parent.action === "connect" ? "Connect"
                 : parent.action === "app" ? "Open the Mullvad app"
+                : parent.action === "pay" ? "Add time to connect  \u{f03cc}"
                 : Mullvad.state === "connecting" ? "Cancel" : "Disconnect"
             font.pixelSize: 12
             font.weight: Font.Bold
@@ -158,6 +168,7 @@ Dropdown {
             onClicked: {
                 if (parent.action === "connect") Mullvad.connect();
                 else if (parent.action === "disconnect") Mullvad.disconnect();
+                else if (parent.action === "pay") { Mullvad.openAccountSite(); panel.bar.openPanel = ""; }
                 else { Mullvad.openApp(); panel.bar.openPanel = ""; }
             }
         }
@@ -274,8 +285,8 @@ Dropdown {
         label: "Lockdown mode"
         sub: "Block the internet whenever the VPN is off"
         checked: panel.info ? panel.info.lockdown : false
-        // turning it on while logged out would cut the internet off
-        enabled: Mullvad.loggedIn || checked
+        // turning it on while logged out or expired would cut the internet off
+        enabled: Mullvad.canConnect || checked
         onToggled: Mullvad.setLockdown(!checked)
     }
     SettingRow {
@@ -291,15 +302,45 @@ Dropdown {
         onToggled: Mullvad.setLan(!checked)
     }
 
-    BarText {
-        visible: Mullvad.loggedIn && panel.info !== null && panel.info.expiry !== ""
+    // account: paid-until line, and a link to add time on mullvad.net
+    Item {
         width: parent.width
-        elide: Text.ElideRight
-        readonly property int d: panel.info && panel.info.expiry ? panel.days(panel.info.expiry) : 0
-        text: "Paid until " + (panel.info ? panel.info.expiry.split(" ")[0] : "")
-            + (d >= 0 ? "  ·  " + d + " days left" : "  ·  expired")
-            + (panel.info && panel.info.device ? "  ·  " + panel.info.device : "")
-        color: d < 7 ? Theme.peach : Theme.overlay0
-        font.pixelSize: 11
+        height: 22
+        BarText {
+            anchors.left: parent.left
+            anchors.right: addTime.left
+            anchors.rightMargin: 10
+            anchors.verticalCenter: parent.verticalCenter
+            elide: Text.ElideRight
+            readonly property bool known: Mullvad.loggedIn && panel.info !== null && panel.info.expiry !== ""
+            readonly property int d: known ? panel.days(panel.info.expiry) : 0
+            readonly property string date: known ? panel.info.expiry.split(" ")[0] : ""
+            text: !known ? "Account" : d < 0 ? "Expired on " + date
+                : "Paid until " + date + "  ·  " + d + (d === 1 ? " day" : " days") + " left"
+            color: !known ? Theme.overlay0 : d < 0 ? Theme.red : d < 7 ? Theme.peach : Theme.overlay0
+            font.pixelSize: 11
+        }
+        Rectangle {
+            id: addTime
+            anchors.right: parent.right
+            anchors.verticalCenter: parent.verticalCenter
+            width: addLabel.implicitWidth + 20
+            height: 22
+            color: aa.containsMouse ? Theme.mauve : Theme.surface0
+            BarText {
+                id: addLabel
+                anchors.centerIn: parent
+                text: "Add time  \u{f03cc}"
+                font.pixelSize: 12
+                color: aa.containsMouse ? Theme.mantle : Theme.text
+            }
+            MouseArea {
+                id: aa
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: { Mullvad.openAccountSite(); panel.bar.openPanel = ""; }
+            }
+        }
     }
 }
