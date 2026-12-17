@@ -53,6 +53,10 @@ It started as a port of a Waybar config and grew dropdowns for most modules:
   a speed test (`scripts/speedtest.sh`, curl against Tele2's speedtest.tele2.net; last result kept),
   Wi-Fi networks with password entry when there's a Wi-Fi card, Tailscale and the other devices
   in the tailnet; click an address to copy it, right click opens `nmtui`
+- **Mullvad VPN** (shield, hidden without Mullvad; red when Mullvad blocks traffic): state, server
+  and IP, Connect/Disconnect, relay location by country or city, lockdown mode, auto-connect and LAN
+  sharing, account expiry; right click opens the Mullvad app. `Mullvad.qml` follows
+  `mullvad status -j listen`; `scripts/mullvad-info.py` reads the settings (never the account number)
 - **Launcher** (Super+Space): apps by fuzzy search and how often you use them, clipboard history
   (Super+V; Clear all wipes it, after a second click) and a calculator (Super+Insert) in one window;
   Tab switches between them. Typing a sum
