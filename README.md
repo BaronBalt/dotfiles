@@ -87,7 +87,6 @@ Catppuccin Mocha with the mauve accent everywhere:
 `zen/` (Zen browser `userChrome.css` + `user.js`; link both into the profile folder,
 `chrome/userChrome.css` and `user.js`, then restart Zen),
 GTK 3/4 CSS overrides (`gtk-3.0`, `gtk-4.0`), and Qt via `qt5ct`/`qt6ct` with the Kvantum style and the Catppuccin Mocha mauve theme (`Kvantum/`; needs `kvantum`, `kvantum-qt5` and AUR `kvantum-theme-catppuccin-git`; `QT_QPA_PLATFORMTHEME=qt5ct` is set in `hypr/cfg/env.lua`)
-(Fusion + a Mocha colour scheme; set `QT_QPA_PLATFORMTHEME=qt6ct`, which covers Qt5 too).
 
 ## bin
 
