@@ -548,18 +548,16 @@ PanelWindow {
                 width: parent.width
                 id: catBar
                 readonly property var cats: win.emojiCats.filter(c => win.emojiSections.some(s => s.c === c.c))
-                // the section at the top of the grid; at the very bottom, the last one
+                // the section of the line at the top of the grid (at the very bottom, the
+                // last one); before the grid has drawn, the selected emoji's
                 readonly property string current: {
-                    const lines = win.emojiLines, rowH = egrid.width / win.emojiCols;
-                    const atEnd = egrid.contentY + egrid.height >= egrid.contentHeight - 2;
-                    if (atEnd && lines.length) return lines[lines.length - 1].c;
-                    let y = 0, c = "";
-                    for (const l of lines) {
-                        if (y > egrid.contentY - egrid.originY + 4) break;
-                        c = l.c;
-                        y += l.h !== undefined ? 28 : rowH;
-                    }
-                    return c;
+                    const lines = win.emojiLines;
+                    if (!lines.length) return "";
+                    if (egrid.contentHeight > egrid.height && egrid.atYEnd) return lines[lines.length - 1].c;
+                    const L = egrid.indexAt(10, egrid.contentY + 4);
+                    if (L >= 0 && lines[L]) return lines[L].c;
+                    const sel = win.emojiItems[win.esel];
+                    return sel ? (win.emojiSections.find(s => s.items.includes(sel)) || {}).c || "" : "";
                 }
                 Repeater {
                     model: catBar.cats
