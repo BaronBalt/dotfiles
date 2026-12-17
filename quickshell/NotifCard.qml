@@ -25,7 +25,7 @@ Rectangle {
 
     width: parent ? parent.width : 380
     implicitHeight: content.implicitHeight + 20
-    color: hover.hovered ? Theme.surface0 : Theme.mantle
+    color: hover.hovered ? Theme.surface0 : Theme.panelBg
     border.width: 1
     border.color: n.urgency === NotificationUrgency.Critical ? Theme.red : Theme.surface1
 

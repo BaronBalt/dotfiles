@@ -13,7 +13,7 @@ PanelWindow {
         right: true
     }
     implicitHeight: Theme.barHeight
-    color: Theme.base
+    color: Theme.barBg
 
     // name of the dropdown currently open on this bar ("" = none); see Dropdown.qml
     property string openPanel: ""
@@ -21,6 +21,7 @@ PanelWindow {
     // A bar normally never takes the keyboard. While a dropdown is open it grabs
     // it, so the dropdown (a popup of this window) can be driven by keys; keys
     // arrive here and are passed to whichever dropdown is open.
+    WlrLayershell.namespace: "quickshell-bar"
     WlrLayershell.keyboardFocus: openPanel !== "" ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
     readonly property var panels: [sysPanel, calendarPanel, mediaPanel, nightPanel, btPanel, soundPanel, powerPanel, netPanel, vpnPanel, trayPanel, notifPanel]
 

@@ -210,7 +210,7 @@ PanelWindow {
         id: frame
         width: parent.width
         height: col.implicitHeight + 28
-        color: Theme.mantle
+        color: Theme.panelBg
         border.color: Theme.surface1
         border.width: 1
 

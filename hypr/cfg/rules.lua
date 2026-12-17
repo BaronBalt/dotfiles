@@ -53,3 +53,16 @@ hl.window_rule({
 	size = { "monitor_w * 0.35", "monitor_h * 0.45" },
 	center = true,
 })
+
+-- Frosted glass behind the Quickshell bar (and its dropdowns and tooltips, which
+-- are popups of it), the launcher, notifications and the volume OSD. Their
+-- backgrounds are translucent (Theme.barBg / panelBg); ignore_alpha keeps the
+-- fully transparent space around them unblurred.
+hl.layer_rule({
+	name = "quickshell-glass",
+	match = { namespace = "^quickshell-(bar|launcher|notifications|osd)$" },
+
+	blur = true,
+	blur_popups = true,
+	ignore_alpha = 0.2,
+})

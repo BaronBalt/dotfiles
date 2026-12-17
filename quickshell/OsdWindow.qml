@@ -33,7 +33,7 @@ PanelWindow {
         id: box
         width: parent.width
         height: 58
-        color: Theme.mantle
+        color: Theme.panelBg
         border.color: Theme.surface1
         border.width: 1
         opacity: win.want ? 1 : 0

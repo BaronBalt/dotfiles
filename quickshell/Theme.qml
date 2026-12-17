@@ -6,6 +6,9 @@ import Quickshell
 Singleton {
     readonly property color base: "#1e1e2e"
     readonly property color mantle: "#181825"
+    // frosted glass: see-through backgrounds that Hyprland blurs (hypr/cfg/rules.lua)
+    readonly property color barBg: "#cc1e1e2e"      // base at 80%
+    readonly property color panelBg: "#d9181825"    // mantle at 85%
     readonly property color surface1: "#45475a"
     readonly property color text: "#cdd6f4"
     readonly property color mauve: "#cba6f7"

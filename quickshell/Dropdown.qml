@@ -76,7 +76,7 @@ PopupWindow {
             height: implicitHeight
             y: dd.open ? 0 : -height
             opacity: dd.open ? 1 : 0
-            color: Theme.mantle
+            color: Theme.panelBg
             border.color: Theme.surface1
             border.width: 1
 
