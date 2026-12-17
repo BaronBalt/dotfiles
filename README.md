@@ -59,9 +59,15 @@ It started as a port of a Waybar config and grew dropdowns for most modules:
   account has run out); right click opens the Mullvad app. `Mullvad.qml` follows
   `mullvad status -j listen`; `scripts/mullvad-info.py` reads the settings (never the account number)
 - **Launcher** (Super+Space): apps by fuzzy search and how often you use them, clipboard history
-  (Super+V; Clear all wipes it, after a second click) and a calculator (Super+Insert) in one window;
-  Tab switches between them. Typing a sum
-  in Apps shows the answer too. `qs ipc call launcher toggle apps|clipboard|calc`
+  (Super+V; Clear all wipes it, after a second click), a calculator (Super+Insert) and an emoji
+  picker (Super+I; Enter copies, your most used come first) in one window; Tab switches between
+  them. Typing a sum in Apps shows the answer too. `qs ipc call launcher toggle apps|clipboard|calc|emoji`.
+  The emoji list, `emoji.json`, is made by `scripts/make-emoji.py` from the gemoji shortcodes
+  VSCodium ships, named by their Unicode names
+- **Window switcher** (Super+Tab): recently used windows as live previews with icon, title and
+  workspace. Hold Super and tap Tab (Shift+Tab goes back), let go to switch; a quick Super+Tab
+  flips to the previous window. Arrows, Enter, click and Esc work too. A timer in
+  `hypr/cfg/keybinds.lua` watches for Super's release. `qs ipc call switcher next|prev`
 - **OSD**: volume, mute, mic mute and output-device changes (from anywhere) and brightness
   (`qs ipc call osd brightness up|down`) shown under the bar; replaces swayosd
 - **Notifications**: the bar is the notification daemon (no swaync/dunst). Pop-ups top right on the

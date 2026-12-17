@@ -12,9 +12,10 @@ hl.config({
 
 -- ─── Applications ───
 hl.bind(mainMod .. " + Return", hl.dsp.exec_cmd("kitty"), { description = "Terminal: kitty" })
--- launcher, clipboard and calculator are one Quickshell window (quickshell/Launcher.qml)
+-- launcher, clipboard, calculator and emoji picker are one Quickshell window (quickshell/Launcher.qml)
 hl.bind(mainMod .. " + Space", hl.dsp.exec_cmd("qs ipc call launcher toggle apps"), { description = "App launcher" })
 hl.bind(mainMod .. " + Insert", hl.dsp.exec_cmd("qs ipc call launcher toggle calc"), { description = "Calculator" })
+hl.bind(mainMod .. " + I", hl.dsp.exec_cmd("qs ipc call launcher toggle emoji"), { description = "Emoji picker" })
 hl.bind(mainMod .. " + SHIFT + Return", hl.dsp.exec_cmd("zen-browser"), { description = "Browser: zen" })
 hl.bind(mainMod .. " + SHIFT + D", hl.dsp.exec_cmd("discord"), { description = "Discord" })
 hl.bind(mainMod .. " + SHIFT + M", hl.dsp.exec_cmd("spotify-launcher"), { description = "Music: Spotify" })

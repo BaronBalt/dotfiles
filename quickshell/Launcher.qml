@@ -5,19 +5,20 @@ import Quickshell.Wayland
 import Quickshell.Hyprland
 import Quickshell.Widgets
 
-// App launcher, clipboard history and calculator in one window (replaces fuzzel),
+// App launcher, clipboard history, calculator and emoji picker in one window (replaces fuzzel),
 // under the bar on the focused monitor, styled like the dropdowns.
-//   qs ipc call launcher toggle apps|clipboard|calc
+//   qs ipc call launcher toggle apps|clipboard|calc|emoji
 // Keys: type to search, Up/Down (Ctrl+J/K) to move, Enter to choose, Tab to switch
 // mode, Shift+Delete removes a clipboard entry, Ctrl+Shift+Delete twice clears
 // the whole history, Esc closes.
 // In Apps, typing a sum (e.g. 12*7 or =sqrt(2)) shows the answer on top.
+// In Emoji, Enter copies the emoji; the ones you use most come first.
 PanelWindow {
     id: win
 
     property bool open: false
     property string mode: "apps"
-    readonly property var modes: ["apps", "clipboard", "calc"]
+    readonly property var modes: ["apps", "clipboard", "calc", "emoji"]
     property int sel: 0
 
     function show(m) {
@@ -72,6 +73,7 @@ PanelWindow {
         JsonAdapter {
             id: store
             property var launches: ({})    // desktop id -> times launched
+            property var emojiUse: ({})    // emoji -> times picked
         }
     }
 
@@ -163,6 +165,41 @@ PanelWindow {
         clips = clips.filter(x => x !== c);
     }
 
+    // ── emoji (emoji.json, made by scripts/make-emoji.py) ──
+    property var emoji: []            // [{ e, n: name, a: shortcodes, k: shortcodes as words }]
+    FileView {
+        path: Quickshell.shellDir + "/emoji.json"
+        onLoaded: {
+            try {
+                win.emoji = JSON.parse(text()).map(x => Object.assign(x, { k: x.a.join(" ").replace(/_/g, " ") }));
+            } catch (e) {}
+        }
+    }
+    function emojiResults(q) {
+        const n = x => store.emojiUse[x.e] || 0;
+        if (q === "") {
+            const used = emoji.filter(x => n(x) > 0).sort((a, b) => n(b) - n(a)).slice(0, 12);
+            return used.concat(emoji.filter(x => n(x) === 0));
+        }
+        const out = [];
+        for (const x of emoji) {
+            // whole name first, then the start of a word, then anywhere in the shortcodes
+            const name = x.n.toLowerCase();
+            const s = name === q ? 4 : name.startsWith(q) ? 3
+                : (" " + name).includes(" " + q) || (" " + x.k).includes(" " + q) ? 2
+                : name.includes(q) || x.k.includes(q) ? 1 : 0;
+            if (s > 0) out.push({ x: x, s: s * 100 + Math.min(50, n(x)) });
+        }
+        return out.sort((a, b) => b.s - a.s).map(o => o.x);
+    }
+    function pickEmoji(x) {
+        const u = Object.assign({}, store.emojiUse);
+        u[x.e] = (u[x.e] || 0) + 1;
+        store.emojiUse = u;
+        copy(x.e);
+        close();
+    }
+
     // ── results for the current mode ──
     // each row: { icon (name or glyph), title, sub, run(), del() }
     readonly property var rows: {
@@ -177,6 +214,12 @@ PanelWindow {
                 input.text = "";
             } }];
             return out.concat(history.map(h => ({ glyph: "\u{f0e0d}", title: h.result, sub: h.expr, run: () => win.copy(h.result) })));
+        }
+        if (mode === "emoji") {
+            return emojiResults(q).slice(0, 80).map(x => ({
+                glyph: x.e, emoji: true, title: x.n, sub: x.a.map(a => ":" + a + ":").join("  "),
+                run: () => win.pickEmoji(x)
+            }));
         }
         if (mode === "clipboard") {
             const cs = q === "" ? clips : clips.filter(c => c.text.toLowerCase().includes(q));
@@ -253,7 +296,7 @@ PanelWindow {
                 id: tabs
                 spacing: 18
                 Repeater {
-                    model: [{ m: "apps", t: "\u{f003b}  Apps" }, { m: "clipboard", t: "\u{f014c}  Clipboard" }, { m: "calc", t: "\u{f00ec}  Calculator" }]
+                    model: [{ m: "apps", t: "\u{f003b}  Apps" }, { m: "clipboard", t: "\u{f014c}  Clipboard" }, { m: "calc", t: "\u{f00ec}  Calculator" }, { m: "emoji", t: "\u{f01f5}  Emoji" }]
                     BarText {
                         required property var modelData
                         text: modelData.t
@@ -376,7 +419,7 @@ PanelWindow {
                         anchors.verticalCenter: parent.verticalCenter
                         visible: !appIcon.visible
                         text: row.modelData.glyph || "\u{f08c6}"
-                        font.pixelSize: 16
+                        font.pixelSize: row.modelData.emoji ? 20 : 16
                         color: row.current ? Theme.mauve : Theme.subtext0
                     }
                     Column {
@@ -415,6 +458,7 @@ PanelWindow {
                 horizontalAlignment: Text.AlignRight
                 text: win.mode === "clipboard" ? "Enter copy  ·  Shift+Del remove  ·  Ctrl+Shift+Del clear all  ·  Esc close"
                     : win.mode === "calc" ? "Enter copy  ·  Tab switch  ·  Esc close"
+                    : win.mode === "emoji" ? "Enter copy  ·  Tab switch  ·  Esc close"
                     : "Enter open  ·  Tab switch  ·  Esc close"
                 color: Theme.overlay0
                 font.pixelSize: 10
