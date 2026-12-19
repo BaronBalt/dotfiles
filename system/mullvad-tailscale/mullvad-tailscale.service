@@ -1,0 +1,13 @@
+[Unit]
+Description=Let Tailscale traffic bypass the Mullvad tunnel
+After=mullvad-daemon.service tailscaled.service
+Wants=mullvad-daemon.service
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/sbin/nft -f /etc/nftables.d/mullvad-tailscale.nft
+ExecStop=/usr/sbin/nft destroy table inet mullvad-tailscale
+
+[Install]
+WantedBy=multi-user.target

@@ -22,7 +22,7 @@ mkdir -p ~/.local/bin ~/.config/systemd/user
 ln -s ~/dotfiles/bin/* ~/.local/bin/
 ln -s ~/dotfiles/systemd/user/*.service ~/.config/systemd/user/
 systemctl --user daemon-reload
-systemctl --user enable mic-setup.service nvibrant.service
+systemctl --user enable mic-setup.service nvibrant.service mullvad-discord.service
 ```
 
 ## hypr
@@ -121,3 +121,27 @@ The rest of the AT2020USB+ fix:
 
 - `mic-setup.service`: runs `mic-setup` whenever WirePlumber starts
 - `nvibrant.service`: applies NVIDIA digital vibrance with nvibrant at login (the only place it runs)
+
+## system/mullvad-tailscale
+
+nftables rules that let Tailscale (tailnet ranges, MagicDNS at 100.100.100.100, and incoming
+`tailscale0` traffic) bypass the Mullvad tunnel, using Mullvad's split-tunnel marks; everything
+else stays on Mullvad. System files, so they're copied, not linked:
+
+```sh
+sudo install -Dm644 system/mullvad-tailscale/mullvad-tailscale.nft /etc/nftables.d/mullvad-tailscale.nft
+sudo install -Dm644 system/mullvad-tailscale/mullvad-tailscale.service /etc/systemd/system/mullvad-tailscale.service
+sudo systemctl daemon-reload
+sudo systemctl enable --now mullvad-tailscale.service
+```
+
+Don't enable `nftables.service` alongside it: its `flush ruleset` wipes Mullvad's and Tailscale's tables.
+
+## bin/mullvad-discord
+
+Discord (via Cloudflare) blocks some Mullvad servers. `mullvad-discord setup` makes a Mullvad
+custom list `discord-ok` with every Stockholm server and points Mullvad at it. The
+`mullvad-discord.service` user unit watches the tunnel: on every connect it loads discord.com,
+and on a 403 it drops that server from the list and reconnects. The list is refilled when fewer
+than 3 servers are left. `mullvad-discord check` tests the current server, `reset` refills the list.
+Set `MULLVAD_DISCORD_LOCATION` (default `se sto`) for another city.

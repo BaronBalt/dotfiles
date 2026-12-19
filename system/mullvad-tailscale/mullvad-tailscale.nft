@@ -1,0 +1,26 @@
+#!/usr/sbin/nft -f
+# Let Tailscale traffic bypass the Mullvad tunnel.
+#
+# Mullvad treats packets carrying its split-tunnel marks as "not mine":
+#   ct mark   0x00000f41  -> Mullvad's firewall lets the connection through
+#   meta mark 0x6d6f6c65  -> skips Mullvad's routing rule (5209), so the
+#                            packet falls through to Tailscale's table 52
+# Covers the tailnet ranges, which include MagicDNS at 100.100.100.100.
+
+destroy table inet mullvad-tailscale
+
+table inet mullvad-tailscale {
+	# Outgoing to the tailnet (also replies to connections peers opened).
+	# "type route" so the kernel re-routes after the mark changes.
+	chain outgoing {
+		type route hook output priority -100; policy accept;
+		ip  daddr 100.64.0.0/10        ct mark set 0x00000f41 meta mark set 0x6d6f6c65
+		ip6 daddr fd7a:115c:a1e0::/48  ct mark set 0x00000f41 meta mark set 0x6d6f6c65
+	}
+
+	# Incoming from peers, so they can reach this PC while Mullvad is up.
+	chain incoming {
+		type filter hook input priority -100; policy accept;
+		iifname "tailscale0" ct mark set 0x00000f41 meta mark set 0x6d6f6c65
+	}
+}

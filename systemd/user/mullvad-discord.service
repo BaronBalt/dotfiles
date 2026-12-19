@@ -1,0 +1,12 @@
+[Unit]
+Description=Keep Mullvad on servers Discord doesn't block
+After=graphical-session.target
+PartOf=graphical-session.target
+
+[Service]
+ExecStart=%h/.local/bin/mullvad-discord watch
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=graphical-session.target

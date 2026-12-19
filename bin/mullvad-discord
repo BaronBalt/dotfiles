@@ -1,0 +1,126 @@
+#!/usr/bin/env bash
+# Keep Mullvad on servers Discord doesn't block.
+#
+# Mullvad picks servers from the custom list "discord-ok". Every time the
+# tunnel connects, this checks discord.com through it; if Discord (Cloudflare)
+# answers 403, that server is dropped from the list and Mullvad reconnects.
+# When the list runs low it is refilled, since blocks come and go.
+#
+#   mullvad-discord watch   run forever (the user service does this)
+#   mullvad-discord setup   create the list and point Mullvad at it
+#   mullvad-discord check   test the current server once
+#   mullvad-discord reset   refill the list with every server in LOCATION
+
+set -uo pipefail
+
+LIST=${MULLVAD_DISCORD_LIST:-discord-ok}
+LOCATION=${MULLVAD_DISCORD_LOCATION:-se sto}   # country [city]
+MIN_LEFT=${MULLVAD_DISCORD_MIN:-3}             # refill below this many servers
+MAX_TRIES=12                                   # reconnects in a row before giving up
+URL=https://discord.com/app
+UA='Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) discord/1.0 Chrome/134.0 Electron/35 Safari/537.36'
+
+log() { echo "$*" >&2; }
+notify() { notify-send -a Mullvad -i network-vpn "Mullvad" "$1" 2>/dev/null || true; }
+
+# All servers Mullvad has in LOCATION, e.g. "se sto" -> se-sto-wg-*.
+all_relays() {
+    local prefix
+    prefix=$(tr ' ' '-' <<<"$LOCATION")
+    mullvad relay list | grep -oE "\b${prefix}-wg-[0-9]+\b" | sort -u
+}
+
+list_relays() {
+    mullvad custom-list list "$LIST" 2>/dev/null | grep -oE '\b[a-z]{2}-[a-z]{3}-wg-[0-9]+\b' | sort -u
+}
+
+list_exists() { mullvad custom-list list "$LIST" >/dev/null 2>&1; }
+
+# Split a hostname like se-sto-wg-209 into "se sto se-sto-wg-209".
+loc_of() { local h=$1; echo "${h%%-*} $(cut -d- -f2 <<<"$h") $h"; }
+
+refill() {
+    list_exists || mullvad custom-list new "$LIST" >/dev/null
+    local have h
+    have=$(list_relays)
+    for h in $(all_relays); do
+        grep -qx "$h" <<<"$have" || mullvad custom-list edit add "$LIST" $(loc_of "$h") >/dev/null
+    done
+    log "list $LIST: $(list_relays | wc -l) servers"
+}
+
+current_host() { mullvad status --json | jq -r '.details.location.hostname // empty'; }
+
+# 0 = Discord loads, 1 = blocked (403), 2 = couldn't tell (network trouble).
+probe() {
+    local code
+    code=$(curl -s -m 10 -A "$UA" -o /dev/null -w '%{http_code}' "$URL")
+    case $code in
+        2??|3??) return 0 ;;
+        403)     return 1 ;;
+        *)       log "probe got '$code'"; return 2 ;;
+    esac
+}
+
+# Test the connected server; drop it and reconnect if Discord blocks it.
+handle_connected() {
+    local host=$1
+    sleep 2
+    probe; local r=$?
+    if (( r == 0 )); then
+        log "$host: Discord OK"
+        if (( tries > 0 )); then notify "Discord works on $host"; fi
+        tries=0
+        return
+    fi
+    (( r == 2 )) && return
+
+    tries=$((tries + 1))
+    log "$host: blocked by Discord, dropping it (try $tries)"
+    mullvad custom-list edit remove "$LIST" $(loc_of "$host") >/dev/null 2>&1
+    if (( $(list_relays | wc -l) < MIN_LEFT )); then refill; fi
+    if (( tries > MAX_TRIES )); then
+        notify "Discord blocked $tries servers in a row; giving up for now"
+        tries=0
+        return
+    fi
+    (( tries == 1 )) && notify "Discord blocked $host, switching server…"
+    mullvad reconnect >/dev/null
+}
+
+watch() {
+    list_exists || refill
+    tries=0
+    local last=""
+    # One JSON line per tunnel state change, starting with the current one.
+    mullvad status --json listen | while read -r line; do
+        state=$(jq -r '.state' <<<"$line")
+        if [[ $state != connected ]]; then
+            last=""
+            continue
+        fi
+        host=$(jq -r '.details.location.hostname // empty' <<<"$line")
+        [[ -z $host ]] && { sleep 1; host=$(current_host); }
+        [[ -z $host || $host == "$last" ]] && continue
+        last=$host
+        handle_connected "$host"
+    done
+}
+
+case ${1:-watch} in
+    watch) watch ;;
+    setup)
+        refill
+        mullvad relay set custom-list "$LIST"
+        echo "Mullvad now picks servers from '$LIST'."
+        ;;
+    reset)
+        refill ;;
+    check)
+        host=$(current_host)
+        probe; r=$?
+        case $r in 0) echo "${host:-?}: Discord OK" ;; 1) echo "${host:-?}: blocked" ;; *) echo "${host:-?}: couldn't tell" ;; esac
+        exit $r
+        ;;
+    *) sed -n '2,15p' "$0"; exit 1 ;;
+esac
