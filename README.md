@@ -2,6 +2,10 @@
 
 Hyprland desktop on CachyOS, themed Catppuccin Mocha (mauve).
 
+<img width="2560" height="1440" alt="image" src="https://github.com/user-attachments/assets/f81024f8-e951-49af-ab53-37abcbd62288" />
+
+## Clone instructions
+
 ```sh
 git clone --recurse-submodules https://github.com/BaronBalt/dotfiles ~/dotfiles
 cd ~/dotfiles
