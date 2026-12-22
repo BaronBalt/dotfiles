@@ -90,15 +90,16 @@ hyprsunset, headsetcontrol, nvidia-smi, pavucontrol and blueman.
 ## Theming
 
 Catppuccin Mocha with the mauve accent everywhere:
-`kitty` (with `current-theme.conf`; square tabs on top in the bar's style, mauve for the active one),
-`fish` (CachyOS's fish config plus the fastfetch greeting; `conf.d/` has the Catppuccin syntax colours and the
-Pure prompt's colours; `fish_variables` stays out of the repo), `nvim` (LazyVim, Catppuccin Mocha with a
-see-through background: `lua/plugins/colorscheme.lua`; plugins install themselves on first start),
-`dbus-1/services/` (Thunar as the "show in folder" handler; link into `~/.local/share/dbus-1/services`), `satty` (Mocha palette, square shapes),
-`btop` (Mocha theme, square corners), `fastfetch` (the fish greeting, `greeting.fish`: the bar's cat running beside the info, a GIF kitty plays itself; add `source ~/.config/fastfetch/greeting.fish` to `config.fish`. `make-cat.py` renders the frames from the Waycat font),
-`zen/` (Zen browser `userChrome.css` + `user.js`; link both into the profile folder,
-`chrome/userChrome.css` and `user.js`, then restart Zen),
-GTK 3/4 CSS overrides (`gtk-3.0`, `gtk-4.0`), and Qt via `qt5ct`/`qt6ct` with the Kvantum style and the Catppuccin Mocha mauve theme (`Kvantum/`; needs `kvantum`, `kvantum-qt5` and AUR `kvantum-theme-catppuccin-git`; `QT_QPA_PLATFORMTHEME=qt5ct` is set in `hypr/cfg/env.lua`)
+- `kitty` (with `current-theme.conf`; square tabs on top in the bar's style, mauve for the active one)
+- `fish` (CachyOS's fish config plus the fastfetch greeting; `conf.d/` has the Catppuccin syntax colours and the
+Pure prompt's colours; `fish_variables` stays out of the repo)
+- `nvim` (LazyVim, Catppuccin Mocha with a see-through background: `lua/plugins/colorscheme.lua`; plugins install themselves on first start)
+- `dbus-1/services/` (Thunar as the "show in folder" handler; link into `~/.local/share/dbus-1/services`)
+- `satty` (Mocha palette, square shapes)
+- `btop` (Mocha theme, square corners)
+- `fastfetch` (the fish greeting, `greeting.fish`: the bar's cat running beside the info, a GIF kitty plays itself; add `source ~/.config/fastfetch/greeting.fish` to `config.fish`. `make-cat.py` renders the frames from the Waycat font)
+- `zen/` (Zen browser `userChrome.css` + `user.js`; link both into the profile folder, `chrome/userChrome.css` and `user.js`, then restart Zen)
+- GTK 3/4 CSS overrides (`gtk-3.0`, `gtk-4.0`), and Qt via `qt5ct`/`qt6ct` with the Kvantum style and the Catppuccin Mocha mauve theme (`Kvantum/`; needs `kvantum`, `kvantum-qt5` and AUR `kvantum-theme-catppuccin-git`; `QT_QPA_PLATFORMTHEME=qt5ct` is set in `hypr/cfg/env.lua`)
 
 ## bin
 
