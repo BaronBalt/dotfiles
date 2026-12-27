@@ -37,10 +37,11 @@ Module {
         return s.length > maxLength ? s.slice(0, maxLength - 1) + "…" : s;
     }
     // "Artist - Title", or just the title when there's no artist (most browser media);
-    // titles are tidied by the rules in titles.js
+    // titles and artists are tidied by the rules in titles.js
     function track(p) {
         const t = Titles.clean(p.trackTitle);
-        return p.trackArtist ? p.trackArtist + " - " + t : t;
+        const a = Titles.artist(p.trackArtist);
+        return a ? a + " - " + t : t;
     }
 
     visible: player !== null

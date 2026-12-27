@@ -91,7 +91,7 @@ Dropdown {
             BarText {
                 width: parent.width
                 visible: text !== ""
-                text: panel.player ? panel.player.trackArtist : ""
+                text: panel.player ? Titles.artist(panel.player.trackArtist) : ""
                 color: Theme.mauve
                 elide: Text.ElideRight
             }
