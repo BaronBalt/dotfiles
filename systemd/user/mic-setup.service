@@ -10,4 +10,6 @@ RemainAfterExit=no
 ExecStart=%h/.local/bin/mic-setup
 
 [Install]
-WantedBy=wireplumber.service
+# graphical-session too: the login screen's own WirePlumber turns the hardware gain up
+# to +21 dB, and after a logout ours may still be running, so it wouldn't trigger this
+WantedBy=wireplumber.service graphical-session.target

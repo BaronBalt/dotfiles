@@ -131,7 +131,8 @@ The rest of the AT2020USB+ fix:
 
 ## systemd/user
 
-- `mic-setup.service`: runs `mic-setup` whenever WirePlumber starts
+- `mic-setup.service`: runs `mic-setup` whenever WirePlumber starts and at every login (the login screen's own
+  WirePlumber turns the mic's hardware gain up)
 - `nvibrant.service`: applies NVIDIA digital vibrance with nvibrant at login (the only place it runs)
 
 ## system/mullvad-tailscale

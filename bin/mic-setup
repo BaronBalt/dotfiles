@@ -13,13 +13,14 @@
 # loses. Instead we hold the value for a few seconds and re-assert it if
 # anything overwrites it.
 #
-# Run by mic-setup.service whenever WirePlumber starts.
+# Run by mic-setup.service whenever WirePlumber starts and at every graphical login
+# (SDDM's greeter has its own WirePlumber, which raises the hardware gain to +21 dB).
 set -uo pipefail
 
 CARD="AT2020USB"
 SOURCE="alsa_input.usb-audio-technica_AT2020USB_-00.analog-stereo"
 VOLUME="60"          # percent, as shown in pavucontrol
-HOLD_SECONDS=15
+HOLD_SECONDS=30   # the login screen's WirePlumber lives on for ~10 s after login
 
 current_volume() {
 	pactl get-source-volume "$SOURCE" 2>/dev/null |
