@@ -145,6 +145,19 @@ sudo systemctl enable --now mullvad-tailscale.service
 
 Don't enable `nftables.service` alongside it: its `flush ruleset` wipes Mullvad's and Tailscale's tables.
 
+## system/boot
+
+The login screen in the desktop's style: `sddm/` is the hyprlock panel as an SDDM theme; the cat sleeps until the password is being checked. The panel is
+on the monitor named in `theme.conf` (`MainMonitor`) and on whichever other monitor has the keyboard.
+
+`build.py` adds the blurred wallpaper and the Waycat font, and `install.sh` copies it in:
+
+```sh
+system/boot/install.sh sddm        # undo-sddm goes back
+```
+
+Preview the login screen without logging out: `sddm-greeter-qt6 --test-mode --theme system/boot/build/waycat-mocha`.
+
 ## bin/mullvad-discord
 
 Discord (via Cloudflare) blocks some Mullvad servers. `mullvad-discord setup` makes a Mullvad
