@@ -219,7 +219,7 @@ for i = 1, smw.get_amount_of_workspaces() do
 	-- Switch to the Nth workspace on the currently focused monitor.
 	hl.bind(mainMod .. " +" .. n, smw.workspace(n))
 	-- Move the active window to the Nth workspace on the currently focused monitor silently (no focus change).
-	hl.bind(mainMod .. " + SHIFT +" .. n, smw.move_to_workspace_silent(n))
+	hl.bind(mainMod .. " + SHIFT +" .. n, smw.move_to_workspace(n))
 end
 
 -- window switcher with live previews (quickshell/Switcher.qml): hold Super, tap Tab,

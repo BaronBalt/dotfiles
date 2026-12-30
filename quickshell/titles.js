@@ -6,6 +6,7 @@
 const rules = [
     // Rive's web player: "Rive | Watch | The Goonies" -> "The Goonies"
     [/^Rive \| Watch \| (.+)$/, "$1"],
+    [/^Prime Video: (.+)$/, "$1"],
 ];
 
 // Sites whose web player puts its own name in the artist field
