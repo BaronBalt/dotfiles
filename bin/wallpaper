@@ -1,0 +1,69 @@
+#!/usr/bin/env bash
+# Sets the wallpaper on the desktop, the lock screen and the login screen.
+#   wallpaper list              the pictures in ~/Pictures/Wallpapers
+#   wallpaper set FILE          on every monitor
+#   wallpaper set FILE MONITOR  on one, e.g. DP-1
+#   wallpaper sync              redo the lock and login copies from the main monitor
+# The lock and login screens follow the main monitor, where their panel is:
+#   hyprlock  ~/.local/state/wallpaper/lock.jpg (it blurs by itself)
+#   SDDM      /var/lib/waycat/background.jpg, blurred here (system/boot/install.sh makes the folder;
+#             until then the login screen is left alone)
+# awww remembers the desktop's by itself. The launcher's Wallpapers tab runs this.
+set -euo pipefail
+dir=${WALLPAPER_DIR:-$HOME/Pictures/Wallpapers}
+main=${WALLPAPER_MAIN:-XV272U}      # part of the main monitor's description
+state=${XDG_STATE_HOME:-$HOME/.local/state}/wallpaper
+login=${WALLPAPER_LOGIN:-/var/lib/waycat}
+
+usage() { sed -n '2,6s/^# \{0,1\}//p' "$(readlink -f "$0")"; exit 1; }
+main_monitor() {
+    hyprctl -j monitors | jq -r --arg m "$main" \
+        '((map(select(.description | contains($m))) | first) // (sort_by(.id) | first)).name'
+}
+
+# The copies are written via a temporary file, so a screen never sees half a picture,
+# and one at a time (the subshells hold a lock), always from the latest choice.
+lock_copy() (
+    exec 9>"$state/.lock"; flock 9
+    src=$(<"$state/source")
+    tmp=$(mktemp "$state/.XXXXXX")
+    trap 'rm -f -- "$tmp"' EXIT
+    magick "${src}[0]" -auto-orient -colorspace sRGB -resize '2560x2560>' -strip -quality 95 "jpg:$tmp"
+    chmod 644 "$tmp"
+    mv "$tmp" "$state/lock.jpg"
+)
+login_copy() (
+    [[ -w $login ]] || { echo "$login is missing: run system/boot/install.sh sddm" >&2; exit 1; }
+    exec 9>"$state/.lock"; flock 9
+    trap 'rm -f -- "$login/.new"' EXIT
+    # hyprlock's look: blurred, brightness 0.6
+    magick "$state/lock.jpg" -resize '2560x2560' -blur 0x28 -evaluate multiply 0.6 -quality 95 "jpg:$login/.new" &&
+        chmod 644 "$login/.new" &&
+        mv "$login/.new" "$login/background.jpg"
+)
+
+case ${1:-} in
+list)
+    find -L "$dir" -maxdepth 1 -type f -iregex '.*\.\(jpe?g\|png\|webp\|gif\|bmp\)' | sort -f ;;
+set)
+    [[ -n ${2:-} ]] || usage
+    file=$(realpath -e -- "$2")
+    mon=${3:-}
+    awww img ${mon:+--outputs "$mon"} --transition-type grow --transition-pos center \
+        --transition-duration 1.2 --transition-fps 120 -- "$file"
+    if [[ -z $mon || $mon == "$(main_monitor)" ]]; then
+        mkdir -p "$state"
+        printf '%s\n' "$file" >"$state/source"
+        lock_copy
+        if [[ -d $login ]]; then
+            login_copy || notify-send -a Wallpaper -u critical "Login screen not updated" "Run: wallpaper sync"
+        fi
+    fi ;;
+sync)
+    mkdir -p "$state"
+    awww query | sed -n "s/^[^:]*: $(main_monitor): .*displaying: image: //p" >"$state/source"
+    [[ -s $state/source ]] || { echo "the main monitor has no picture set" >&2; exit 1; }
+    lock_copy
+    login_copy ;;
+*) usage ;;
+esac

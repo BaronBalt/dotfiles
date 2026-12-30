@@ -109,10 +109,10 @@ Rectangle {
         anchors.verticalCenterOffset: -up
     }
 
-    // blurred and darkened by build.py
+    // blurred and darkened by bin/wallpaper
     Image {
         anchors.fill: parent
-        source: config.Background
+        source: config.Background ? "file://" + config.Background : ""
         fillMode: Image.PreserveAspectCrop
     }
     MouseArea { anchors.fill: parent; onClicked: input.forceActiveFocus() }

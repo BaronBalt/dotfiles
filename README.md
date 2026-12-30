@@ -64,10 +64,11 @@ It started as a port of a Waybar config and grew dropdowns for most modules:
   account has run out); right click opens the Mullvad app. `Mullvad.qml` follows
   `mullvad status -j listen`; `scripts/mullvad-info.py` reads the settings (never the account number)
 - **Launcher** (Super+Space): apps by fuzzy search and how often you use them, clipboard history
-  (Super+V; Clear all wipes it, after a second click), a calculator (Super+Insert) and an emoji
+  (Super+V; Clear all wipes it, after a second click), a calculator (Super+Insert), an emoji
   picker (Super+I; a grid by category like a phone's emoji keyboard, with a Recent tab first;
-  arrows move, Enter or click copies) in one window; Tab switches between
-  them. Typing a sum in Apps shows the answer too. `qs ipc call launcher toggle apps|clipboard|calc|emoji`.
+  arrows move, Enter or click copies) and a wallpaper picker (thumbnails of `~/Pictures/Wallpapers`;
+  Enter or click sets every monitor, with Shift only the focused one) in one window; Tab switches between
+  them. Typing a sum in Apps shows the answer too. `qs ipc call launcher toggle apps|clipboard|calc|emoji|wallpaper`.
   The emoji list, `emoji.json`, is made by `scripts/make-emoji.py` from Unicode's emoji-test.txt
   (names, order, categories; no skin-tone variants; hearts moved to Symbols as on a phone) plus
   the gemoji shortcodes VSCodium ships
@@ -113,6 +114,9 @@ Pure prompt's colours; `fish_variables` stays out of the repo)
 - `screenshot region|window|screen|all`: copies to the clipboard and shows a preview notification
   (click it to mark it up in satty) with Save (to `~/Pictures/Screenshots`) and Open. Region uses slurp in Mocha colours; click a
   window instead of dragging to take all of it. Ctrl+Shift+1/2/3 = region / window / monitor
+- `wallpaper set FILE [MONITOR]`: sets the wallpaper with awww. The lock screen (hyprlock) and the login
+  screen (SDDM, see system/boot) follow the main monitor's picture. The launcher's Wallpapers tab uses it. The main monitor
+  is matched by description (`WALLPAPER_MAIN`, default XV272U). Needs ImageMagick; run `wallpaper sync` once on a new install
 - `bar-panel`: toggle a bar dropdown on the focused monitor (`bar-panel power`)
 - `mic-setup`: pins an AT2020USB+ to 0 dB hardware gain and 60% capture volume at login
 
@@ -150,13 +154,14 @@ Don't enable `nftables.service` alongside it: its `flush ruleset` wipes Mullvad'
 The login screen in the desktop's style: `sddm/` is the hyprlock panel as an SDDM theme; the cat sleeps until the password is being checked. The panel is
 on the monitor named in `theme.conf` (`MainMonitor`) and on whichever other monitor has the keyboard.
 
-`build.py` adds the blurred wallpaper and the Waycat font, and `install.sh` copies it in:
+`install.sh` copies it in with the Waycat font, and makes `/var/lib/waycat`, a folder you own, where
+`bin/wallpaper` keeps the blurred background so changing it needs no sudo:
 
 ```sh
 system/boot/install.sh sddm        # undo-sddm goes back
 ```
 
-Preview the login screen without logging out: `sddm-greeter-qt6 --test-mode --theme system/boot/build/waycat-mocha`.
+Preview the login screen without logging out: `sddm-greeter-qt6 --test-mode --theme /usr/share/sddm/themes/waycat-mocha`.
 
 ## bin/mullvad-discord
 

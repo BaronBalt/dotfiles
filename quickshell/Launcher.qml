@@ -5,21 +5,23 @@ import Quickshell.Wayland
 import Quickshell.Hyprland
 import Quickshell.Widgets
 
-// App launcher, clipboard history, calculator and emoji picker in one window (replaces fuzzel),
+// App launcher, clipboard history, calculator, emoji and wallpaper picker in one window (replaces fuzzel),
 // under the bar on the focused monitor, styled like the dropdowns.
-//   qs ipc call launcher toggle apps|clipboard|calc|emoji
+//   qs ipc call launcher toggle apps|clipboard|calc|emoji|wallpaper
 // Keys: type to search, Up/Down (Ctrl+J/K) to move, Enter to choose, Tab to switch
 // mode, Shift+Delete removes a clipboard entry, Ctrl+Shift+Delete twice clears
 // the whole history, Esc closes.
 // In Apps, typing a sum (e.g. 12*7 or =sqrt(2)) shows the answer on top.
 // In Emoji, a grid by category like a phone's emoji keyboard: arrows move, Enter
 // copies, the category icons jump; Recent, on the left, has your last picks.
+// In Wallpapers, Enter or a click sets the picture on every monitor, with Shift only
+// on this one (bin/wallpaper, which also does the lock and login screens).
 PanelWindow {
     id: win
 
     property bool open: false
     property string mode: "apps"
-    readonly property var modes: ["apps", "clipboard", "calc", "emoji"]
+    readonly property var modes: ["apps", "clipboard", "calc", "emoji", "wallpaper"]
     property int sel: 0
 
     function show(m) {
@@ -32,6 +34,7 @@ PanelWindow {
         sel = 0;
         esel = 0;
         if (mode === "clipboard") clipLoad.running = true;
+        if (mode === "wallpaper") { psel = 0; paperPlaced = false; paperList.running = true; paperQuery.running = true; }
         open = true;
         input.forceActiveFocus();
     }
@@ -54,7 +57,7 @@ PanelWindow {
     WlrLayershell.namespace: "quickshell-launcher"
     WlrLayershell.keyboardFocus: open ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
     color: "transparent"
-    implicitWidth: 580
+    implicitWidth: 640
     implicitHeight: frame.height
 
     // click outside closes; started a beat late or the focus change cancels it
@@ -289,6 +292,66 @@ PanelWindow {
         close();
     }
 
+    // ── wallpapers (bin/wallpaper) ──
+    property var papers: []           // paths
+    property var paperOn: ({})        // path -> monitors showing it
+    property int psel: 0
+    property bool paperPlaced: false  // the selection has been put on the current picture
+    readonly property int paperCols: 3
+    Process {
+        id: paperList
+        command: ["wallpaper", "list"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const l = this.text.split("\n").filter(x => x !== "");
+                if (l.join("\n") !== win.papers.join("\n")) win.papers = l;
+                win.placePaper();
+            }
+        }
+    }
+    Process {
+        id: paperQuery
+        command: ["awww", "query"]
+        stdout: StdioCollector {
+            onStreamFinished: {
+                const on = {};
+                for (const line of this.text.split("\n")) {
+                    const m = line.match(/^[^:]*: ([^:]+): .*displaying: image: (.+)$/);
+                    if (m) on[m[2]] = (on[m[2]] || []).concat(m[1]);
+                }
+                win.paperOn = on;
+                win.placePaper();
+            }
+        }
+    }
+    readonly property var paperItems: {
+        if (!open || mode !== "wallpaper") return [];
+        const q = input.text.trim().toLowerCase();
+        return papers.filter(p => paperName(p).toLowerCase().includes(q));
+    }
+    onPaperItemsChanged: psel = Math.min(psel, Math.max(0, paperItems.length - 1))
+    function paperName(p) { return p.split("/").pop().replace(/\.[^.]+$/, ""); }
+    // start on this monitor's picture
+    function placePaper() {
+        if (paperPlaced || !screen || input.text !== "") return;
+        const i = paperItems.findIndex(p => (paperOn[p] || []).includes(screen.name));
+        if (i < 0) return;
+        paperPlaced = true;
+        psel = i;
+        pgrid.positionViewAtIndex(i, GridView.Contain);
+    }
+    function paperMove(d) {
+        const i = psel + d;
+        if (i < 0 || i >= paperItems.length) return;
+        psel = i;
+        pgrid.positionViewAtIndex(i, GridView.Contain);
+    }
+    function pickPaper(p, onlyHere) {
+        if (!p) return;
+        Quickshell.execDetached(["wallpaper", "set", p].concat(onlyHere ? [screen.name] : []));
+        close();
+    }
+
     // ── results for the current mode ──
     // each row: { icon (name or glyph), title, sub, run(), del() }
     readonly property var rows: {
@@ -304,7 +367,7 @@ PanelWindow {
             } }];
             return out.concat(history.map(h => ({ glyph: "\u{f0e0d}", title: h.result, sub: h.expr, run: () => win.copy(h.result) })));
         }
-        if (mode === "emoji") return [];   // the emoji grid has its own model
+        if (mode === "emoji" || mode === "wallpaper") return [];   // the grids have their own models
         if (mode === "clipboard") {
             const cs = q === "" ? clips : clips.filter(c => c.text.toLowerCase().includes(q));
             return cs.slice(0, 200).map(c => ({
@@ -363,7 +426,7 @@ PanelWindow {
                     BarText {
                         id: wipeLbl
                         anchors.centerIn: parent
-                        text: win.wipeArmed ? "Click again to clear history" : "Clear all"
+                        text: win.wipeArmed ? "Click again" : "Clear all"
                         font.pixelSize: 12
                         color: win.wipeArmed || wa.containsMouse ? Theme.mantle : Theme.text
                     }
@@ -380,7 +443,7 @@ PanelWindow {
                 id: tabs
                 spacing: 18
                 Repeater {
-                    model: [{ m: "apps", t: "\u{f003b}  Apps" }, { m: "clipboard", t: "\u{f014c}  Clipboard" }, { m: "calc", t: "\u{f00ec}  Calculator" }, { m: "emoji", t: "\u{f01f5}  Emoji" }]
+                    model: [{ m: "apps", t: "\u{f003b}  Apps" }, { m: "clipboard", t: "\u{f014c}  Clipboard" }, { m: "calc", t: "\u{f00ec}  Calculator" }, { m: "emoji", t: "\u{f01f5}  Emoji" }, { m: "wallpaper", t: "\u{f02e9}  Wallpapers" }]
                     BarText {
                         required property var modelData
                         text: modelData.t
@@ -428,13 +491,14 @@ PanelWindow {
                     font.family: Theme.font
                     font.pixelSize: 14
                     clip: true
-                    onTextChanged: { win.sel = 0; win.esel = 0; egrid.positionViewAtBeginning(); }
+                    onTextChanged: { win.sel = 0; win.esel = 0; win.psel = 0; egrid.positionViewAtBeginning(); }
 
                     BarText {
                         visible: input.text === ""
                         text: win.mode === "apps" ? "Search apps, or type a sum"
                             : win.mode === "clipboard" ? "Search clipboard history"
                             : win.mode === "emoji" ? "Search emoji, e.g. heart or :tada:"
+                            : win.mode === "wallpaper" ? "Search wallpapers"
                             : win.history.length ? "Sum, or start with + - * / to use the last answer" : "Type a sum, e.g. 12*7 or sqrt(2)"
                         color: Theme.overlay0
                         font.pixelSize: 14
@@ -451,6 +515,16 @@ PanelWindow {
                             else if (e.key === Qt.Key_PageUp) win.emojiMove(0, -5);
                             else if (e.key === Qt.Key_PageDown) win.emojiMove(0, 5);
                             else if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter) win.pickEmoji(win.emojiItems[win.esel]);
+                            else done = false;
+                            if (done) { e.accepted = true; return; }
+                        }
+                        if (win.mode === "wallpaper") {
+                            let done = true;
+                            if (e.key === Qt.Key_Left) win.paperMove(-1);
+                            else if (e.key === Qt.Key_Right) win.paperMove(1);
+                            else if (e.key === Qt.Key_Up || (ctrl && e.key === Qt.Key_K)) win.paperMove(-win.paperCols);
+                            else if (e.key === Qt.Key_Down || (ctrl && e.key === Qt.Key_J)) win.paperMove(win.paperCols);
+                            else if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter) win.pickPaper(win.paperItems[win.psel], e.modifiers & Qt.ShiftModifier);
                             else done = false;
                             if (done) { e.accepted = true; return; }
                         }
@@ -471,8 +545,10 @@ PanelWindow {
             }
 
             BarText {
-                visible: win.mode === "emoji" ? win.emojiItems.length === 0 : win.rows.length === 0
+                visible: win.mode === "emoji" ? win.emojiItems.length === 0
+                    : win.mode === "wallpaper" ? win.paperItems.length === 0 : win.rows.length === 0
                 text: win.mode === "emoji" ? (win.emoji.length ? "No emoji match" : "emoji.json is missing: run scripts/make-emoji.py")
+                    : win.mode === "wallpaper" ? (win.papers.length ? "Nothing matches" : "No pictures in ~/Pictures/Wallpapers")
                     : win.mode === "calc" ? (input.text === "" ? "" : "Not a sum I can work out")
                     : win.mode === "clipboard" ? (win.clips.length ? "Nothing matches" : "Clipboard history is empty")
                     : "No apps match"
@@ -693,12 +769,86 @@ PanelWindow {
                 }
             }
 
+            // ── wallpaper grid ──
+            GridView {
+                id: pgrid
+                visible: win.mode === "wallpaper" && win.paperItems.length > 0
+                width: parent.width
+                height: Math.min(Math.ceil(count / win.paperCols), 3) * cellHeight
+                cellWidth: Math.floor(width / win.paperCols)
+                cellHeight: Math.round((cellWidth - 12) * 9 / 16) + 36
+                clip: true
+                model: win.paperItems
+                boundsBehavior: Flickable.StopAtBounds
+
+                delegate: Rectangle {
+                    id: paper
+                    required property string modelData
+                    required property int index
+                    readonly property bool current: index === win.psel
+                    readonly property var on: win.paperOn[modelData] || []
+                    width: pgrid.cellWidth
+                    height: pgrid.cellHeight
+                    color: current ? Theme.surface0 : "transparent"
+                    border.width: current ? 1 : 0
+                    border.color: Theme.mauve
+
+                    Rectangle {
+                        id: thumb
+                        x: 6; y: 6
+                        width: parent.width - 12
+                        height: parent.height - 36
+                        color: Theme.base
+                        Image {
+                            anchors.fill: parent
+                            source: "file://" + encodeURI(paper.modelData).replace(/#/g, "%23").replace(/\?/g, "%3F")
+                            sourceSize.width: 400
+                            fillMode: Image.PreserveAspectCrop
+                            asynchronous: true
+                            clip: true
+                        }
+                        // where it's showing now
+                        BarText {
+                            visible: paper.on.length > 0
+                            anchors { right: parent.right; top: parent.top; margins: 4 }
+                            padding: 2
+                            leftPadding: 6; rightPadding: 6
+                            text: paper.on.length >= Quickshell.screens.length ? "\u{f012c}" : paper.on.join("  ")
+                            font.pixelSize: 10
+                            font.weight: Font.Bold
+                            color: Theme.mantle
+                            Rectangle { anchors.fill: parent; z: -1; color: Theme.mauve }
+                        }
+                    }
+                    BarText {
+                        x: 8
+                        anchors.bottom: parent.bottom
+                        anchors.bottomMargin: 7
+                        width: parent.width - 16
+                        elide: Text.ElideRight
+                        horizontalAlignment: Text.AlignHCenter
+                        text: win.paperName(paper.modelData)
+                        font.pixelSize: 11
+                        color: paper.current ? Theme.mauve : Theme.subtext0
+                    }
+                    MouseArea {
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        cursorShape: Qt.PointingHandCursor
+                        // not onEntered: the pointer may just be resting where the grid opens
+                        onPositionChanged: win.psel = paper.index
+                        onClicked: m => win.pickPaper(paper.modelData, m.modifiers & Qt.ShiftModifier)
+                    }
+                }
+            }
+
             BarText {
                 width: parent.width
                 horizontalAlignment: Text.AlignRight
                 text: win.mode === "clipboard" ? "Enter copy  ·  Shift+Del remove  ·  Ctrl+Shift+Del clear all  ·  Esc close"
                     : win.mode === "calc" ? "Enter copy  ·  Tab switch  ·  Esc close"
                     : win.mode === "emoji" ? "Arrows move  ·  Enter copy  ·  Tab switch  ·  Esc close"
+                    : win.mode === "wallpaper" ? "Enter all monitors  ·  Shift+Enter only this one  ·  Tab switch  ·  Esc close"
                     : "Enter open  ·  Tab switch  ·  Esc close"
                 color: Theme.overlay0
                 font.pixelSize: 10
