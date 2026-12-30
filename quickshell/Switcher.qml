@@ -5,11 +5,11 @@ import Quickshell.Wayland
 import Quickshell.Hyprland
 import Quickshell.Widgets
 
-// Window switcher with live previews, most recently used first (Super+Tab).
+// Window switcher with live previews, most recently used first (Alt+Tab).
 //   qs ipc call switcher next|prev
-// Hold Super and tap Tab to move, release Super to switch; a quick Super+Tab
+// Hold Alt and tap Tab to move, release Alt to switch; a quick Alt+Tab
 // goes straight back to the previous window without showing anything.
-// Super's release also comes from Hyprland (qs ipc call switcher release).
+// Alt's release also comes from Hyprland (qs ipc call switcher release).
 // Also: arrows / Shift+Tab to move, Enter or click to switch, Esc to cancel.
 PanelWindow {
     id: win
@@ -19,7 +19,7 @@ PanelWindow {
     property int sel: 0
     property var wins: []                   // hyprctl clients, by focus history
     property int pending: 0                 // steps asked for before the list arrived
-    property bool releasedEarly: false      // Super let go before the list arrived
+    property bool releasedEarly: false      // Alt let go before the list arrived
 
     readonly property int cols: Math.max(1, Math.min(wins.length, 4))
     readonly property int tileW: 280
@@ -53,7 +53,7 @@ PanelWindow {
         open = false;
         shown = false;
     }
-    function superReleased() {
+    function altReleased() {
         if (!open) return;
         if (wins.length > 0) activate(sel);
         else releasedEarly = true;
@@ -63,9 +63,9 @@ PanelWindow {
         target: "switcher"
         function next(): void { win.step(1); }
         function prev(): void { win.step(-1); }
-        // Hyprland runs this when Super is let go (a timer in hypr/cfg/keybinds.lua):
+        // Hyprland runs this when Alt is let go (a timer in hypr/cfg/keybinds.lua):
         // catches a quick tap, released before this window had the keyboard
-        function release(): void { win.superReleased(); }
+        function release(): void { win.altReleased(); }
     }
 
     Process {
@@ -128,10 +128,10 @@ PanelWindow {
             else return;
             e.accepted = true;
         }
-        // letting go of Super switches, like Alt+Tab
+        // letting go of Alt switches (with Shift held, Alt's key is Meta)
         Keys.onReleased: e => {
-            if (e.key === Qt.Key_Super_L || e.key === Qt.Key_Super_R || e.key === Qt.Key_Meta) {
-                win.superReleased();
+            if (e.key === Qt.Key_Alt || e.key === Qt.Key_Meta) {
+                win.altReleased();
                 e.accepted = true;
             }
         }
@@ -162,7 +162,7 @@ PanelWindow {
             anchors.right: parent.right
             anchors.rightMargin: 18
             y: 16
-            text: "release Super to switch  ·  Esc cancel"
+            text: "release Alt to switch  ·  Esc cancel"
             color: Theme.overlay0
             font.pixelSize: 11
         }

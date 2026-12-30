@@ -71,10 +71,13 @@ It started as a port of a Waybar config and grew dropdowns for most modules:
   The emoji list, `emoji.json`, is made by `scripts/make-emoji.py` from Unicode's emoji-test.txt
   (names, order, categories; no skin-tone variants; hearts moved to Symbols as on a phone) plus
   the gemoji shortcodes VSCodium ships
-- **Window switcher** (Super+Tab): recently used windows as live previews with icon, title and
-  workspace. Hold Super and tap Tab (Shift+Tab goes back), let go to switch; a quick Super+Tab
+- **Workspace overview** (Super+Tab): each monitor is a column and its workspaces are the rows, with
+  live previews of the windows in place. Click a window or workspace to go there, drag a window onto
+  another workspace to move it; arrows + Enter, 1-4 and Esc work too. `qs ipc call overview toggle`
+- **Window switcher** (Alt+Tab): recently used windows as live previews with icon, title and
+  workspace. Hold Alt and tap Tab (Shift+Tab goes back), let go to switch; a quick Alt+Tab
   flips to the previous window. Arrows, Enter, click and Esc work too. A timer in
-  `hypr/cfg/keybinds.lua` watches for Super's release. `qs ipc call switcher next|prev`
+  `hypr/cfg/keybinds.lua` watches for Alt's release. `qs ipc call switcher next|prev`
 - **OSD**: volume, mute, mic mute and output-device changes (from anywhere) and brightness
   (`qs ipc call osd brightness up|down`) shown under the bar; replaces swayosd
 - **Notifications**: the bar is the notification daemon (no swaync/dunst). Pop-ups top right on the

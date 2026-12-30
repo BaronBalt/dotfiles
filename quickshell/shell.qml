@@ -9,4 +9,5 @@ ShellRoot {
     }
     Launcher {}
     Switcher {}
+    Overview {}
 }

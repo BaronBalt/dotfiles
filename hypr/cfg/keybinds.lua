@@ -222,18 +222,21 @@ for i = 1, smw.get_amount_of_workspaces() do
 	hl.bind(mainMod .. " + SHIFT +" .. n, smw.move_to_workspace(n))
 end
 
--- window switcher with live previews (quickshell/Switcher.qml): hold Super, tap Tab,
--- let go to switch. A release bind for Super is cancelled by the Tab press, so a
--- timer watches Super instead and tells the switcher when it's let go.
-local superWatch = nil
-local function watchSuper()
-	if superWatch then
-		superWatch:set_enabled(true)
+-- every monitor's workspaces with live previews (quickshell/Overview.qml)
+hl.bind(mainMod .. " + Tab", hl.dsp.exec_cmd("qs ipc call overview toggle"), { description = "Workspace overview" })
+
+-- window switcher with live previews (quickshell/Switcher.qml): hold Alt, tap Tab,
+-- let go to switch. A release bind for Alt is cancelled by the Tab press, so a
+-- timer watches Alt instead and tells the switcher when it's let go.
+local altWatch = nil
+local function watchAlt()
+	if altWatch then
+		altWatch:set_enabled(true)
 		return
 	end
-	superWatch = hl.timer(function()
-		if not (hl.is_key_down("Super_L") or hl.is_key_down("Super_R")) then
-			superWatch:set_enabled(false)
+	altWatch = hl.timer(function()
+		if not (hl.is_key_down("Alt_L") or hl.is_key_down("Meta_L")) then
+			altWatch:set_enabled(false)
 			hl.exec_cmd("qs ipc call switcher release")
 		end
 	end, { timeout = 25, type = "repeat" })
@@ -241,11 +244,11 @@ end
 local function switcher(cmd)
 	return function()
 		hl.exec_cmd("qs ipc call switcher " .. cmd)
-		watchSuper()
+		watchAlt()
 	end
 end
-hl.bind(mainMod .. " + Tab", switcher("next"), { description = "Window switcher" })
-hl.bind(mainMod .. " + SHIFT + Tab", switcher("prev"), { description = "Window switcher (back)" })
+hl.bind("ALT + Tab", switcher("next"), { description = "Window switcher" })
+hl.bind("ALT + SHIFT + Tab", switcher("prev"), { description = "Window switcher (back)" })
 
 -- Mod+scroll walks workspaces; CTRL drags the focused window along.
 hl.bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "r+1" }))
